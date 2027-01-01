@@ -1,0 +1,1060 @@
+/* ==========================================================================
+   Mai Nadrine — portfolio
+   Stages 2–3: complete visual design, responsive layout and component styling.
+   script.js (Stage 3) adds cursor-tracking glow, header-height sync and the
+   nav focus reveal; every visual state still has a CSS-only fallback.
+
+   1. Design tokens
+   2. Reset and base elements
+   3. Accessibility helpers
+   4. Layout helpers
+   5. Sticky header
+   6. Glow surfaces (static by default; moved by script.js on pointer devices)
+   7. Hero
+   8. Shared section and title styles
+   9. About and highlighted quote
+   10. Projects
+   11. Experience
+   12. Skills
+   13. Contact
+   14. Footer
+   15. Placeholders, badges and links
+   16. Responsive adjustments
+   17. Reduced motion
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Brand colors (from brief) */
+  --navy: #0B1F3A;
+  --navy-raised: #13294B;
+  --offwhite: #FAF9F6;
+  --gold: #C9A24B;
+  --teal: #3FC1C9;
+
+  /* Readable secondary text tones, checked against their surfaces */
+  --ink-soft: #46546B;        /* on off-white */
+  --paper-soft: #C9D3E3;      /* on navy / raised navy */
+
+  /* Semantic surfaces */
+  --surface-light: var(--offwhite);
+  --surface-dark: var(--navy);
+  --surface-card: var(--navy-raised);
+  --text-on-light: var(--navy);
+  --text-on-dark: var(--offwhite);
+
+  /* Typography */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-quote: "Oswald", "Arial Narrow", Arial, sans-serif;
+
+  /* Layout */
+  --container-max: 70rem;            /* 1120px */
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --section-space: clamp(4.5rem, 9vw, 8rem);
+  --header-height: 3.75rem;          /* synced to the real height by script.js (Stage 3) */
+
+  /* Shape and motion */
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.35rem;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* Decorative four-point spark, used only for non-text shapes */
+  --spark-clip: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+}
+
+/* --------------------------------------------------------------------------
+   2. Reset and base elements
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  /* Keeps anchor targets, the skip link and keyboard focus clear of the sticky header */
+  scroll-padding-top: calc(var(--header-height) + 1.25rem);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;              /* 17px — body text never drops below 16px */
+  line-height: 1.65;
+  overflow-wrap: break-word;         /* safety net for long unbroken words and URLs */
+  color: var(--text-on-light);
+  background-color: var(--offwhite);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+ul,
+ol {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background-color: var(--gold);
+  color: var(--navy);
+}
+
+/* Lists used purely for layout keep their semantics for assistive tech */
+ul[role="list"],
+ol[role="list"] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+main:focus {
+  outline: none;                      /* main is only a skip-link landing target */
+}
+
+/* --------------------------------------------------------------------------
+   3. Accessibility helpers
+   Navy focus ring on light surfaces, teal on navy surfaces (never on light).
+   -------------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.site-header :focus-visible,
+.hero :focus-visible,
+.section--projects :focus-visible,
+.section--skills :focus-visible,
+.site-footer :focus-visible {
+  outline-color: var(--teal);
+}
+
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.65rem 1.1rem;
+  transform: translateY(-150%);
+  background-color: var(--offwhite);
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.skip-link:focus-visible {
+  outline-color: var(--gold);
+}
+
+/* --------------------------------------------------------------------------
+   4. Layout helpers
+   -------------------------------------------------------------------------- */
+.container {
+  width: 100%;
+  max-width: calc(var(--container-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* --------------------------------------------------------------------------
+   5. Sticky header (slim, navy, single row; nav scrolls sideways on phones)
+   -------------------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: var(--navy);
+  color: var(--offwhite);
+  border-bottom: 1px solid rgb(250 249 246 / 0.14);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.65rem, 2vw, 1.75rem);
+  /* Fixed bar height. Never use --header-height here: script.js writes this
+     bar's measured height into that variable, so deriving the bar from it
+     would feed back into itself and slowly grow the header. */
+  min-height: 3.75rem;
+}
+
+.wordmark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding-block: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  color: var(--offwhite);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 0.3rem;
+}
+
+.wordmark::before {
+  content: "";
+  flex: none;
+  width: 0.72em;
+  height: 0.72em;
+  background-color: var(--gold);
+  clip-path: var(--spark-clip);
+}
+
+.wordmark:hover,
+.wordmark:focus-visible {
+  color: var(--teal);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+}
+
+.site-nav {
+  min-width: 0;
+  margin-left: auto;
+}
+
+.site-nav__list {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.05rem, 1.3vw, 1.1rem);
+  margin: 0;
+  /* Tiny end slack so the last link and its focus ring can scroll fully
+     inside the strip (covers sub-pixel rounding of the flex items). */
+  padding: 0 4px 0 0;
+  list-style: none;
+  overflow-x: auto;
+  white-space: nowrap;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.site-nav__list::-webkit-scrollbar {
+  display: none;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: clamp(0.45rem, 1.1vw, 0.75rem);
+  color: var(--paper-soft);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+  border-radius: 0.35rem;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.site-nav a:hover,
+.site-nav a:focus-visible {
+  color: var(--teal);
+  text-decoration-color: var(--teal);
+}
+
+/* Inset ring so the horizontally scrolling nav strip never clips it */
+.site-nav a:focus-visible {
+  outline-offset: -2px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Glow surfaces
+   Static gold glow by default (CSS variables). Stage 3's script.js moves the
+   variables on fine-pointer devices when reduced motion is not requested.
+   -------------------------------------------------------------------------- */
+.hero,
+.quote-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hero {
+  --glow-x: 76%;
+  --glow-y: 28%;
+}
+
+.quote-band {
+  --glow-x: 50%;
+  --glow-y: 34%;
+}
+
+.hero::before,
+.quote-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 30rem at var(--glow-x) var(--glow-y),
+    rgb(201 162 75 / 0.3) 0%,
+    rgb(201 162 75 / 0.12) 36%,
+    rgb(201 162 75 / 0) 70%
+  );
+}
+
+.quote-band::before {
+  background: radial-gradient(
+    circle 22rem at var(--glow-x) var(--glow-y),
+    rgb(201 162 75 / 0.28) 0%,
+    rgb(201 162 75 / 0.1) 40%,
+    rgb(201 162 75 / 0) 72%
+  );
+}
+
+/* --------------------------------------------------------------------------
+   7. Hero — navy
+   -------------------------------------------------------------------------- */
+.hero {
+  background-color: var(--navy);
+  color: var(--offwhite);
+}
+
+.hero__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  grid-template-areas:
+    "spark spark"
+    "title title"
+    "subtitle quote";
+  column-gap: clamp(2rem, 6vw, 5rem);
+  row-gap: clamp(1.5rem, 3vw, 2.25rem);
+  align-content: center;
+  min-height: clamp(34rem, calc(100vh - var(--header-height)), 54rem);
+  min-height: clamp(34rem, calc(100svh - var(--header-height)), 54rem);
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.spark {
+  grid-area: spark;
+  width: clamp(2.2rem, 3.4vw, 3rem);
+  height: auto;
+  color: var(--gold);
+}
+
+.hero__title {
+  grid-area: title;
+  font-size: clamp(2.4rem, 9vw, 8rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.hero__title-line {
+  display: block;
+}
+
+.hero__amp {
+  color: var(--gold);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.hero__subtitle {
+  grid-area: subtitle;
+  align-self: end;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgb(250 249 246 / 0.18);
+  color: var(--paper-soft);
+  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+}
+
+.hero__quote {
+  grid-area: quote;
+  align-self: end;
+  max-width: 32ch;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgb(201 162 75 / 0.6);
+  color: var(--offwhite);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.8vw, 1.6rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* --------------------------------------------------------------------------
+   8. Shared section and title styles
+   Surface order: About off-white (navy quote band) → Projects navy →
+   Experience off-white → Skills navy → Contact off-white
+   -------------------------------------------------------------------------- */
+.section {
+  position: relative;
+  padding-block: var(--section-space);
+}
+
+.section--about,
+.section--experience,
+.section--contact {
+  background-color: var(--offwhite);
+  color: var(--navy);
+}
+
+.section--projects,
+.section--skills {
+  background-color: var(--navy);
+  color: var(--offwhite);
+}
+
+.section__title {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.55rem, 1.2vw, 0.85rem);
+  margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+  font-size: clamp(2.1rem, 4.4vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.section__title::before {
+  content: "";
+  flex: none;
+  width: 0.42em;
+  height: 0.42em;
+  background-color: var(--gold);
+  clip-path: var(--spark-clip);
+}
+
+/* Editorial split layout: title sits in a narrow left column, content on the right */
+.section--about > .container,
+.section--experience > .container,
+.section--skills > .container,
+.section--contact > .container {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.9fr);
+  column-gap: clamp(2rem, 6vw, 5.5rem);
+  align-items: start;
+}
+
+.section--about .section__title,
+.section--experience .section__title,
+.section--skills .section__title,
+.section--contact .section__title {
+  margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   9. About and highlighted quote
+   -------------------------------------------------------------------------- */
+.about__text {
+  max-width: 31em;
+  color: var(--navy);
+  font-size: clamp(1.2rem, 1.75vw, 1.5rem);
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+/* Navy band inside the off-white About section — Oswald appears only here */
+.quote-band {
+  margin: clamp(3.5rem, 7vw, 6rem) 0 0;
+  padding-block: clamp(4.25rem, 9vw, 7rem);
+  padding-inline: var(--gutter);
+  background-color: var(--navy);
+  color: var(--offwhite);
+  text-align: center;
+  border-block: 1px solid rgb(201 162 75 / 0.28);
+}
+
+.quote-band__quote {
+  position: relative;
+  z-index: 1;
+  max-width: 23ch;
+  margin-inline: auto;
+  font-family: var(--font-quote);
+  font-size: clamp(2rem, 4.8vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.quote-band__quote::before {
+  content: "";
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0 auto 1.6rem;
+  background-color: var(--gold);
+  clip-path: var(--spark-clip);
+}
+
+/* --------------------------------------------------------------------------
+   10. Projects — navy
+   -------------------------------------------------------------------------- */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.6vw, 2rem);
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--navy-raised);
+  border: 1px solid rgb(250 249 246 / 0.09);
+  border-radius: var(--radius-lg);
+  transition:
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.project-card:hover,
+.project-card:focus-within {
+  border-color: rgb(201 162 75 / 0.45);
+  box-shadow: 0 22px 45px -22px rgb(2 8 20 / 0.75);
+}
+
+.project-card__media {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background-color: var(--navy);
+}
+
+.project-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.project-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: clamp(1.4rem, 2.4vw, 1.9rem);
+}
+
+.project-card__title {
+  font-size: clamp(1.5rem, 2.1vw, 1.85rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.project-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  color: var(--paper-soft);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.project-card__role {
+  font-weight: 500;
+}
+
+.project-card__desc {
+  max-width: 46ch;
+  color: var(--offwhite);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.project-card__action {
+  margin-top: auto;
+  padding-top: 0.6rem;
+}
+
+/* --------------------------------------------------------------------------
+   11. Experience — off-white vertical timeline, newest first
+   -------------------------------------------------------------------------- */
+/* Selector includes the element name so its padding beats the ol[role="list"] reset. */
+ol.timeline {
+  --timeline-indent: clamp(1.75rem, 3.5vw, 2.5rem);
+  position: relative;
+  display: grid;
+  gap: clamp(2.25rem, 4.5vw, 3.25rem);
+  max-width: 44rem;
+  margin: 0;
+  padding: 0 0 0 var(--timeline-indent);
+  list-style: none;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 0.92rem;
+  bottom: 0.5rem;
+  left: 7px;
+  width: 2px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: linear-gradient(
+    to bottom,
+    var(--gold) 0%,
+    rgb(201 162 75 / 0.5) 55%,
+    rgb(201 162 75 / 0) 100%
+  );
+}
+
+.timeline__item {
+  position: relative;
+}
+
+.timeline__item::before {
+  content: "";
+  position: absolute;
+  top: 0.42rem;
+  left: calc(-1 * var(--timeline-indent) - 1px);
+  width: 16px;
+  height: 16px;
+  background-color: var(--offwhite);
+  border: 4px solid var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgb(201 162 75 / 0.16);
+}
+
+.timeline__role {
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  line-height: 1.2;
+}
+
+.timeline__org {
+  margin-top: 0.35rem;
+  color: var(--navy);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.timeline__dates {
+  margin-top: 0.1rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.timeline__desc {
+  max-width: 56ch;
+  margin-top: 0.8rem;
+  color: var(--navy);
+  text-wrap: pretty;
+}
+
+/* --------------------------------------------------------------------------
+   12. Skills — navy, grouped lists (no bars or percentages)
+   -------------------------------------------------------------------------- */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.skill-group {
+  position: relative;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(250 249 246 / 0.16);
+}
+
+.skill-group::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 2.75rem;
+  height: 3px;
+  border-radius: 3px;
+  background-color: var(--gold);
+}
+
+.skill-group__title {
+  margin-bottom: 0.95rem;
+  color: var(--gold);
+  font-size: clamp(1.35rem, 1.8vw, 1.6rem);
+  line-height: 1.2;
+}
+
+.skill-group__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-group__list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.38rem 0.9rem 0.4rem;
+  border: 1px solid rgb(250 249 246 / 0.16);
+  border-radius: 999px;
+  background-color: rgb(250 249 246 / 0.045);
+  color: var(--offwhite);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.skill-group__list li::before {
+  content: "";
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background-color: var(--teal);
+}
+
+/* --------------------------------------------------------------------------
+   13. Contact — off-white
+   -------------------------------------------------------------------------- */
+.section--contact > .container {
+  row-gap: clamp(1.5rem, 3vw, 2rem);
+}
+
+.section--contact .section__title {
+  grid-row: 1 / span 2;
+}
+
+.contact__lead,
+.contact-list {
+  grid-column: 2;
+}
+
+.contact__lead {
+  max-width: 28em;
+  color: var(--navy);
+  font-size: clamp(1.3rem, 2.1vw, 1.6rem);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.contact-list {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 34rem;
+}
+
+.contact-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  padding: 1rem 1.2rem;
+  background-color: #ffffff;
+  border: 1px solid rgb(11 31 58 / 0.14);
+  border-radius: var(--radius-md);
+  box-shadow: 0 1px 0 rgb(11 31 58 / 0.04);
+}
+
+.contact-list__label {
+  flex: 0 0 auto;
+  min-width: 5.25rem;
+  color: var(--navy);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Real links added later on light sections: navy and underlined */
+.section--about a,
+.section--experience a,
+.section--contact a {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.section--about a:hover,
+.section--experience a:hover,
+.section--contact a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+/* --------------------------------------------------------------------------
+   14. Footer (slim navy bookend)
+   -------------------------------------------------------------------------- */
+.site-footer {
+  padding-block: 1.5rem;
+  background-color: var(--navy);
+  color: var(--paper-soft);
+  border-top: 1px solid rgb(201 162 75 / 0.28);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  font-size: 1rem;
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teal);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+  border-radius: 0.3rem;
+  transition: color 0.2s ease;
+}
+
+.site-footer a:hover {
+  color: var(--offwhite);
+  text-decoration-color: var(--teal);
+}
+
+/* --------------------------------------------------------------------------
+   15. Placeholders, badges and links
+   Placeholders are always labelled text with a dashed outline — never colour alone.
+   -------------------------------------------------------------------------- */
+.placeholder {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.3em 0.72em;
+  border: 1px dashed rgb(11 31 58 / 0.55);
+  border-radius: var(--radius-sm);
+  background-color: rgb(11 31 58 / 0.04);
+  color: var(--navy);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* On navy cards: light text with a dashed gold outline */
+.project-card .placeholder {
+  padding: 0.34em 0.85em;
+  border-color: rgb(201 162 75 / 0.85);
+  border-radius: 999px;
+  background-color: rgb(201 162 75 / 0.1);
+  color: var(--offwhite);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12em 0.7em;
+  border: 1px solid rgb(201 162 75 / 0.55);
+  border-radius: 999px;
+  background-color: rgb(201 162 75 / 0.1);
+  color: var(--gold);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+/* Real project links, once the placeholders are replaced: teal on navy */
+.project-card__action a,
+a.project-card__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--teal);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+  border-radius: 0.25rem;
+  transition: text-decoration-thickness 0.2s ease;
+}
+
+.project-card__action a:hover,
+a.project-card__link:hover {
+  text-decoration-thickness: 2.5px;
+}
+
+/* Slight lift and cover zoom only for hover-capable, motion-friendly visitors */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project-card:hover,
+  .project-card:focus-within {
+    transform: translateY(-4px);
+  }
+
+  .project-card:hover .project-card__media img,
+  .project-card:focus-within .project-card__media img {
+    transform: scale(1.035);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   16. Responsive adjustments
+   -------------------------------------------------------------------------- */
+
+/* Tablets and below: stack hero text and every split section */
+@media (max-width: 56em) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "spark"
+      "title"
+      "subtitle"
+      "quote";
+    row-gap: clamp(1.25rem, 4vw, 2rem);
+    min-height: 0;
+    padding-block: clamp(2.75rem, 9vw, 4.5rem) clamp(3rem, 10vw, 5rem);
+  }
+
+  .hero__quote {
+    max-width: 36ch;
+    margin-top: 0.15rem;
+  }
+
+  /* Smaller, quieter static glow on phones so it stays a highlight, not a wash */
+  .hero::before {
+    background: radial-gradient(
+      circle 16rem at var(--glow-x) var(--glow-y),
+      rgb(201 162 75 / 0.24) 0%,
+      rgb(201 162 75 / 0.09) 38%,
+      rgb(201 162 75 / 0) 72%
+    );
+  }
+
+  .quote-band::before {
+    background: radial-gradient(
+      circle 14rem at var(--glow-x) var(--glow-y),
+      rgb(201 162 75 / 0.24) 0%,
+      rgb(201 162 75 / 0.09) 40%,
+      rgb(201 162 75 / 0) 72%
+    );
+  }
+
+  .section--about > .container,
+  .section--experience > .container,
+  .section--skills > .container,
+  .section--contact > .container {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(1.75rem, 4vw, 2.25rem);
+  }
+
+  .section--contact .section__title {
+    grid-row: auto;
+  }
+
+  .contact__lead,
+  .contact-list {
+    grid-column: 1;
+  }
+
+  .quote-band {
+    margin-top: clamp(2.75rem, 7vw, 4rem);
+  }
+}
+
+/* Projects: single column on small tablets and phones */
+@media (max-width: 51.25em) {
+  .projects-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones: one skill group per row */
+@media (max-width: 40em) {
+  .skills-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-list__item {
+    padding: 0.9rem 1rem;
+  }
+}
+
+/* Small phones: keep the header wordmark and nav comfortably slim */
+@media (max-width: 30em) {
+  .wordmark {
+    font-size: 1.05rem;
+    gap: 0.4rem;
+  }
+
+  .project-card__body {
+    padding: 1.25rem;
+  }
+
+  .contact-list__label {
+    min-width: 4.5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   17. Reduced motion
+   Hover lift and cover zoom live in a no-preference media query above;
+   this block additionally removes transitions and smooth scrolling.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
