@@ -8,6 +8,8 @@
    1. Page-wide cursor glow (one fixed, soft-light layer)
    2. Sticky header height sync (--header-height)
    3. Nav focus reveal in the horizontally scrolling phone nav strip
+   4. Ambient hero motion & pause control
+   5. Scroll reveals (IntersectionObserver, never hides without JS/support)
    ========================================================================== */
 (function () {
   'use strict';
@@ -249,4 +251,146 @@
       }
     });
   }
+
+  /* ------------------------------------------------------------------------
+     4. Ambient hero motion & pause control
+     ------------------------------------------------------------------------ */
+  var motionToggle = document.querySelector('.motion-toggle');
+  var motionLabel = motionToggle ? motionToggle.querySelector('.motion-toggle__label') : null;
+  var isMotionPaused = false;
+
+  function updateMotionToggle() {
+    if (!motionToggle) {
+      return;
+    }
+    var label = isMotionPaused ? 'Resume motion' : 'Pause motion';
+    motionToggle.setAttribute('aria-label', label);
+    if (motionLabel) {
+      motionLabel.textContent = label;
+    }
+  }
+
+  function syncAmbientMotion() {
+    if (reduceMotion.matches) {
+      root.classList.remove('motion-enabled');
+      root.classList.remove('motion-paused');
+      if (motionToggle) {
+        motionToggle.hidden = true;
+      }
+      return;
+    }
+
+    root.classList.add('motion-enabled');
+    root.classList.toggle('motion-paused', isMotionPaused);
+    if (motionToggle) {
+      updateMotionToggle();
+      motionToggle.hidden = false;
+    }
+  }
+
+  if (motionToggle) {
+    motionToggle.addEventListener('click', function () {
+      isMotionPaused = !isMotionPaused;
+      root.classList.toggle('motion-paused', isMotionPaused);
+      updateMotionToggle();
+    });
+  }
+
+  onMediaChange(reduceMotion, syncAmbientMotion);
+  syncAmbientMotion();
+
+  /* ------------------------------------------------------------------------
+     5. Scroll reveals
+     ------------------------------------------------------------------------ */
+  var revealObserver = null;
+  var revealTargets = [];
+
+  function collectRevealTargets() {
+    var items = [];
+    var groups = [
+      document.querySelectorAll('.section__title'),
+      document.querySelectorAll('.project-card'),
+      document.querySelectorAll('.skill-group'),
+      document.querySelectorAll('.timeline__item'),
+      document.querySelectorAll('.contact__copy')
+    ];
+
+    groups.forEach(function (nodeList, groupIndex) {
+      Array.prototype.forEach.call(nodeList, function (el, index) {
+        // Stagger sibling cards/groups/items gently; section titles appear immediately.
+        var delay = groupIndex === 0 ? 0 : Math.min(index * 70, 210);
+        items.push({ el: el, delay: delay });
+      });
+    });
+    return items;
+  }
+
+  function revealElement(el) {
+    el.classList.remove('reveal-pending');
+    el.classList.add('is-revealed');
+  }
+
+  function revealAllImmediately() {
+    if (revealObserver) {
+      revealObserver.disconnect();
+      revealObserver = null;
+    }
+    revealTargets.forEach(function (item) {
+      item.el.style.removeProperty('--reveal-delay');
+      revealElement(item.el);
+    });
+  }
+
+  function setupReveals() {
+    if (reduceMotion.matches || !('IntersectionObserver' in window)) {
+      revealAllImmediately();
+      return;
+    }
+    if (revealObserver) {
+      return;
+    }
+
+    revealTargets = collectRevealTargets();
+    if (!revealTargets.length) {
+      return;
+    }
+
+    revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          revealElement(entry.target);
+          if (revealObserver) {
+            revealObserver.unobserve(entry.target);
+          }
+        }
+      });
+    }, {
+      threshold: 0.08,
+      rootMargin: '0px 0px -24px 0px'
+    });
+
+    var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+    revealTargets.forEach(function (item) {
+      var rect = item.el.getBoundingClientRect();
+      // Never hide elements already in or above the viewport on load.
+      if (rect.top < viewportHeight * 0.96) {
+        revealElement(item.el);
+        return;
+      }
+      if (item.delay > 0) {
+        item.el.style.setProperty('--reveal-delay', item.delay + 'ms');
+      }
+      item.el.classList.add('reveal-pending');
+      revealObserver.observe(item.el);
+    });
+  }
+
+  onMediaChange(reduceMotion, function () {
+    if (reduceMotion.matches) {
+      revealAllImmediately();
+    } else {
+      setupReveals();
+    }
+  });
+  setupReveals();
 })();

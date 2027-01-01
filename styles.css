@@ -14,7 +14,7 @@
    9. Shared section and title styles
    10. About and highlighted quote
    11. Projects
-   12. Skills (temporary list styling until Stage 3)
+   12. Skills — constellations (≥64em) and simple lists
    13. Experience
    14. Contact and rising sun
    15. Footer
@@ -389,6 +389,73 @@ main:focus {
   outline-offset: -2px;
 }
 
+/* Motion pause control: far right of the header, outside the scrolling nav strip.
+   Starts hidden in HTML and is revealed by script.js only while ambient motion runs. */
+.motion-toggle[hidden] {
+  display: none;
+}
+
+.motion-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid rgb(var(--pale-yellow-rgb) / 0.24);
+  border-radius: 999px;
+  background-color: rgb(var(--deep-blue-rgb) / 0.45);
+  color: var(--offwhite);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.motion-toggle:hover,
+.motion-toggle:focus-visible {
+  color: var(--sky);
+  border-color: rgb(var(--sky-rgb) / 0.65);
+  background-color: rgb(var(--deep-blue-rgb) / 0.72);
+}
+
+.motion-toggle__icon {
+  flex: none;
+}
+
+.motion-toggle__icon--play {
+  display: none;
+}
+
+html.motion-paused .motion-toggle__icon--pause {
+  display: none;
+}
+
+html.motion-paused .motion-toggle__icon--play {
+  display: block;
+}
+
+@media (max-width: 52em) {
+  .motion-toggle {
+    padding-inline: 0.65rem;
+  }
+
+  .motion-toggle__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* --------------------------------------------------------------------------
    7. Page-wide cursor glow
    One faint fixed layer over the whole page, blended with soft-light so it
@@ -578,10 +645,10 @@ main:focus {
   box-shadow: 0 0 0 0.14em rgb(var(--night-rgb) / 0.12);
 }
 
-/* Editorial split layout: title sits in a narrow left column, content on the right */
+/* Editorial split layout: title sits in a narrow left column, content on the right.
+   Skills uses the full width instead, so its four groups can form a 2×2 constellation grid. */
 .section--about > .container,
-.section--experience > .container,
-.section--skills > .container {
+.section--experience > .container {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.9fr);
   column-gap: clamp(2rem, 6vw, 5.5rem);
@@ -589,8 +656,7 @@ main:focus {
 }
 
 .section--about .section__title,
-.section--experience .section__title,
-.section--skills .section__title {
+.section--experience .section__title {
   margin-bottom: 0;
 }
 
@@ -667,10 +733,11 @@ main:focus {
 
 .project-card:hover,
 .project-card:focus-within {
-  border-color: rgb(var(--gold-rgb) / 0.58);
+  border-color: rgb(var(--gold-rgb) / 0.62);
   box-shadow:
     0 22px 50px -24px rgb(4 4 18 / 0.85),
-    0 0 0 1px rgb(var(--gold-rgb) / 0.18);
+    0 0 26px -6px rgb(var(--gold-rgb) / 0.28),
+    0 0 0 1px rgb(var(--gold-rgb) / 0.22);
 }
 
 .project-card__media {
@@ -727,12 +794,17 @@ main:focus {
 }
 
 /* --------------------------------------------------------------------------
-   12. Skills — purple, grouped lists (temporary chip styling until Stage 3)
+   12. Skills — purple surface, gold group titles, one constellation per group
+   Desktop (≥64em): a 2×2 grid of constellation maps. Each node is an HTML list
+   item placed at its --x/--y custom properties; the aria-hidden SVG line layer
+   uses the same 0–100 coordinates, so connected stars meet the HTML markers.
+   Below 64em: the line layer is hidden and the same lists flow as simple
+   vertical lists with small round star markers.
    -------------------------------------------------------------------------- */
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.5rem, 4vw, 3.5rem);
+  gap: clamp(2rem, 4vw, 3.25rem) clamp(1.5rem, 4vw, 3.5rem);
 }
 
 .skill-group {
@@ -753,41 +825,133 @@ main:focus {
 }
 
 .skill-group__title {
-  margin-bottom: 0.95rem;
+  margin-bottom: 0.85rem;
   color: var(--gold);
   font-size: clamp(1.35rem, 1.8vw, 1.6rem);
   line-height: 1.2;
 }
 
+/* Round star marker shared by desktop nodes and small-screen lists */
+.skill-node::before {
+  content: "";
+  display: block;
+  flex: none;
+  width: var(--star-size, 0.55rem);
+  height: var(--star-size, 0.55rem);
+  border-radius: 50%;
+  background-color: var(--pale-yellow);
+  box-shadow:
+    0 0 0 0.22rem rgb(var(--pale-yellow-rgb) / 0.12),
+    0 0 0.8rem rgb(var(--gold-rgb) / 0.3);
+}
+
+.skill-node--gold::before {
+  background-color: var(--gold);
+  box-shadow:
+    0 0 0 0.24rem rgb(var(--gold-rgb) / 0.16),
+    0 0 0.95rem rgb(var(--gold-rgb) / 0.42);
+}
+
+/* Base (<64em): simple vertical lists */
+.constellation {
+  position: relative;
+}
+
+.constellation__lines {
+  display: none;
+}
+
 .skill-group__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 0.55rem;
+  display: grid;
+  gap: 0.65rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.skill-group__list li {
-  display: inline-flex;
+.skill-node {
+  display: flex;
   align-items: center;
-  gap: 0.55em;
-  padding: 0.38rem 0.9rem 0.4rem;
-  border: 1px solid rgb(var(--offwhite-rgb) / 0.17);
-  border-radius: 999px;
-  background-color: rgb(var(--night-rgb) / 0.26);
+  gap: 0.65rem;
   color: var(--offwhite);
   font-size: 1rem;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
-.skill-group__list li::before {
-  content: "";
-  flex: none;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background-color: var(--pale-yellow);
+/* Desktop (≥64em): constellations */
+@media (min-width: 64em) {
+  .constellation {
+    aspect-ratio: 16 / 9;
+  }
+
+  .constellation__lines {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .constellation__lines polyline {
+    fill: none;
+    stroke: var(--sky);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .skill-group__list {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .skill-node {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    display: block;
+    width: 0;
+    height: 0;
+  }
+
+  .skill-node::before {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, -50%);
+  }
+
+  .skill-node__name {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .skill-node[data-anchor="r"] .skill-node__name {
+    left: 1rem;
+    top: 0;
+    transform: translateY(-50%);
+  }
+
+  .skill-node[data-anchor="l"] .skill-node__name {
+    right: 1rem;
+    top: 0;
+    transform: translateY(-50%);
+  }
+
+  .skill-node[data-anchor="a"] .skill-node__name {
+    left: 0;
+    bottom: 0.85rem;
+    transform: translateX(-50%);
+  }
+
+  .skill-node[data-anchor="b"] .skill-node__name {
+    left: 0;
+    top: 0.85rem;
+    transform: translateX(-50%);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1084,17 +1248,89 @@ a.project-card__link:hover {
   text-decoration-thickness: 2.5px;
 }
 
-/* Existing gentle lift and cover zoom; Stage 4 adds the fuller zoom + glow. */
+/* Subtle lift + zoom and cover image zoom on hover-capable devices without reduced motion */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .project-card:hover,
   .project-card:focus-within {
-    transform: translateY(-4px);
+    transform: translateY(-4px) scale(1.01);
   }
 
   .project-card:hover .project-card__media img,
   .project-card:focus-within .project-card__media img {
-    transform: scale(1.035);
+    transform: scale(1.045);
   }
+}
+
+/* --------------------------------------------------------------------------
+   17a. Ambient hero motion & scroll reveals (Stage 4)
+   Gated behind html.motion-enabled (added by script.js when motion is allowed).
+   Without JS or under reduced motion, the hero stays complete and static,
+   and all sections remain visible.
+   -------------------------------------------------------------------------- */
+@keyframes hero-twinkle {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(0.76);
+    opacity: 0.34;
+  }
+}
+
+@keyframes hero-orbit {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes hero-window-light {
+  0% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+html.motion-enabled .hero-art__star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-twinkle calc(4.6s + (var(--i, 0) * 0.41s)) ease-in-out calc(var(--i, 0) * -0.73s) infinite;
+}
+
+html.motion-enabled .hero-art__orbit-body {
+  offset-path: path("M 465.4 119.5 A 232 61 -16 0 1 523.01 142.05 A 232 61 -16 0 1 76.99 269.95 A 232 61 -16 0 1 465.4 119.5");
+  offset-rotate: 0deg;
+  transform: translate(-465.4px, -119.5px);
+  animation: hero-orbit 60s linear infinite;
+}
+
+html.motion-enabled .hero-art__window {
+  animation: hero-window-light 0.75s var(--ease-out) calc(0.35s + var(--i, 0) * 0.24s) 1 both;
+}
+
+html.motion-paused .hero-art__star,
+html.motion-paused .hero-art__orbit-body,
+html.motion-paused .hero-art__window {
+  animation-play-state: paused;
+}
+
+.reveal-pending {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.is-revealed {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.55s var(--ease-out) var(--reveal-delay, 0ms),
+    transform 0.55s var(--ease-out) var(--reveal-delay, 0ms);
 }
 
 /* --------------------------------------------------------------------------
@@ -1131,8 +1367,7 @@ a.project-card__link:hover {
 /* Tablets and below: editorial sections stack */
 @media (max-width: 56em) {
   .section--about > .container,
-  .section--experience > .container,
-  .section--skills > .container {
+  .section--experience > .container {
     grid-template-columns: minmax(0, 1fr);
     row-gap: clamp(1.75rem, 4vw, 2.25rem);
   }
@@ -1197,5 +1432,14 @@ a.project-card__link:hover {
   /* No cursor glow under reduced motion, even before script.js reacts */
   .cursor-glow {
     display: none;
+  }
+
+  .motion-toggle {
+    display: none;
+  }
+
+  .reveal-pending {
+    opacity: 1;
+    transform: none;
   }
 }

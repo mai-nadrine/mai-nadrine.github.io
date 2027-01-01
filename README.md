@@ -8,12 +8,12 @@ One-page portfolio of **Mai Nadrine**, a game developer and designer. It brings 
 
 The site is plain HTML, CSS and JavaScript — no framework, no build step, no analytics — served with GitHub Pages.
 
-- `index.html` — the page and all of its content
-- `styles.css` — colours, typography, layout and responsive rules
-- `script.js` — optional enhancements: the cursor-following gold glow, keeping the scroll offset in step with the header, and keeping keyboard-focused links visible in the phone navigation
+- `index.html` — the page and all of its content, including inline dusk-to-dawn SVG artwork and the header motion control
+- `styles.css` — night-to-dawn colours, typography, responsive constellations, transitions, hover states and motion keyframes
+- `script.js` — optional enhancements: the page-wide cursor glow, header height sync, phone nav focus reveal, ambient hero motion toggle and gentle scroll reveals
 - `assets/` — favicon and project cover images
 
-The page works without JavaScript; the glow simply stays still. The gold glow also stays static on touch screens and for visitors who prefer reduced motion. Some project links, cover images and contact links currently appear as clearly marked placeholders until the final ones are supplied.
+The page works without JavaScript: all sections, illustrations, constellations and links remain visible and static, and the pause control stays hidden. When motion is enabled, a `Pause motion` / `Resume motion` button in the header pauses or resumes the hero’s twinkling stars, orbiting moon body and window lighting; visitors with `prefers-reduced-motion: reduce` get the static experience automatically. The project cover images currently appear as clearly marked placeholders until the final ones are supplied.
 
 ## Built with AI assistance
 
