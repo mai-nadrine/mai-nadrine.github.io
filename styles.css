@@ -1,60 +1,72 @@
 /* ==========================================================================
    Mai Nadrine — portfolio
-   Stages 2–3: complete visual design, responsive layout and component styling.
-   script.js (Stage 3) adds cursor-tracking glow, header-height sync and the
-   nav focus reveal; every visual state still has a CSS-only fallback.
+   Redesign — one night, from dusk to dawn.
+   Stage 1: palette, section order, typography and transitions.
 
    1. Design tokens
    2. Reset and base elements
    3. Accessibility helpers
    4. Layout helpers
-   5. Sticky header
-   6. Glow surfaces (static by default; moved by script.js on pointer devices)
-   7. Hero
-   8. Shared section and title styles
-   9. About and highlighted quote
-   10. Projects
-   11. Experience
-   12. Skills
-   13. Contact
-   14. Footer
-   15. Placeholders, badges and links
-   16. Responsive adjustments
-   17. Reduced motion
+   5. Transitions (brush swirls + rolling hills)
+   6. Sticky header
+   7. Glow surfaces
+   8. Hero
+   9. Shared section and title styles
+   10. About and highlighted quote
+   11. Projects
+   12. Skills (temporary list styling until Stage 3)
+   13. Experience
+   14. Contact and rising sun
+   15. Footer
+   16. Placeholders, badges and links
+   17. Responsive adjustments
+   18. Reduced motion
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
    1. Design tokens
    -------------------------------------------------------------------------- */
 :root {
-  /* Brand colors (from brief) */
-  --navy: #0B1F3A;
-  --navy-raised: #13294B;
+  /* Night-to-dawn surfaces (from the redesign brief) */
+  --night: #191939;
+  --night-rgb: 25 25 57;
+  --deep-blue: #1B3A68;
+  --deep-blue-rgb: 27 58 104;
+  --dusk-violet: #333A72;          /* midpoint of deep blue and purple */
+  --dusk-violet-rgb: 51 58 114;
+  --purple: #4A3B7C;
+  --purple-rgb: 74 59 124;
+  --coral: #D9624F;
+  --coral-rgb: 217 98 79;
+  --orange: #F0A04B;
+  --orange-rgb: 240 160 75;
+  --cream: #F6F0DC;
+  --cream-rgb: 246 240 220;
   --offwhite: #FAF9F6;
-  --gold: #C9A24B;
-  --teal: #3FC1C9;
+  --offwhite-rgb: 250 249 246;
 
-  /* Readable secondary text tones, checked against their surfaces */
-  --ink-soft: #46546B;        /* on off-white */
-  --paper-soft: #C9D3E3;      /* on navy / raised navy */
+  /* Text */
+  --soft-dark: #D5D3DF;            /* secondary text on dark surfaces only */
+  --soft-dark-rgb: 213 211 223;
 
-  /* Semantic surfaces */
-  --surface-light: var(--offwhite);
-  --surface-dark: var(--navy);
-  --surface-card: var(--navy-raised);
-  --text-on-light: var(--navy);
-  --text-on-dark: var(--offwhite);
+  /* Accents on dark (never text on coral, orange or cream) */
+  --gold: #ECB44D;
+  --gold-rgb: 236 180 77;
+  --pale-yellow: #F2E199;
+  --pale-yellow-rgb: 242 225 153;
+  --sky: #6FB8E6;
+  --sky-rgb: 111 184 230;
 
   /* Typography */
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-body: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-quote: "Oswald", "Arial Narrow", Arial, sans-serif;
+  --font-quote: "Cormorant Garamond", Georgia, "Times New Roman", serif;
 
   /* Layout */
   --container-max: 70rem;            /* 1120px */
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
   --section-space: clamp(4.5rem, 9vw, 8rem);
-  --header-height: 3.75rem;          /* synced to the real height by script.js (Stage 3) */
+  --header-height: 3.75rem;          /* synced to the real height by script.js */
 
   /* Shape and motion */
   --radius-sm: 0.5rem;
@@ -62,7 +74,7 @@
   --radius-lg: 1.35rem;
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
 
-  /* Decorative four-point spark, used only for non-text shapes */
+  /* Decorative four-point star, used only for non-text shapes */
   --spark-clip: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
 }
 
@@ -91,8 +103,8 @@ body {
   font-size: 1.0625rem;              /* 17px — body text never drops below 16px */
   line-height: 1.65;
   overflow-wrap: break-word;         /* safety net for long unbroken words and URLs */
-  color: var(--text-on-light);
-  background-color: var(--offwhite);
+  color: var(--night);
+  background-color: var(--cream);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -134,7 +146,7 @@ a {
 
 ::selection {
   background-color: var(--gold);
-  color: var(--navy);
+  color: var(--night);
 }
 
 /* Lists used purely for layout keep their semantics for assistive tech */
@@ -151,19 +163,19 @@ main:focus {
 
 /* --------------------------------------------------------------------------
    3. Accessibility helpers
-   Navy focus ring on light surfaces, teal on navy surfaces (never on light).
+   Night focus ring on coral, orange and cream; gold on every dark surface.
    -------------------------------------------------------------------------- */
 :focus-visible {
-  outline: 2px solid var(--navy);
+  outline: 2px solid var(--night);
   outline-offset: 3px;
 }
 
 .site-header :focus-visible,
 .hero :focus-visible,
+.section--about :focus-visible,
 .section--projects :focus-visible,
-.section--skills :focus-visible,
-.site-footer :focus-visible {
-  outline-color: var(--teal);
+.section--skills :focus-visible {
+  outline-color: var(--gold);
 }
 
 .skip-link {
@@ -173,8 +185,8 @@ main:focus {
   z-index: 100;
   padding: 0.65rem 1.1rem;
   transform: translateY(-150%);
-  background-color: var(--offwhite);
-  color: var(--navy);
+  background-color: var(--cream);
+  color: var(--night);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -200,15 +212,82 @@ main:focus {
 }
 
 /* --------------------------------------------------------------------------
-   5. Sticky header (slim, navy, single row; nav scrolls sideways on phones)
+   5. Transitions
+   Brush-stroke swirls appear under the hero only. Soft rolling hills sit
+   between every other pair of sections, each joining one surface to the next.
+   -------------------------------------------------------------------------- */
+.transition {
+  position: relative;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.transition svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Hero → About: night base, deep-blue wash sweeping up into painterly strokes */
+.transition--brush {
+  height: clamp(7rem, 13vw, 12rem);
+  background-color: var(--night);
+}
+
+.transition--brush [stroke] {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Between the remaining sections: previous colour behind, next colour ahead */
+.transition--hills {
+  height: clamp(3.5rem, 7vw, 6rem);
+  background-color: var(--hill-from);
+}
+
+.hill--back {
+  fill: var(--hill-to);
+  opacity: 0.22;
+}
+
+.hill--mid {
+  fill: var(--hill-to);
+  opacity: 0.44;
+}
+
+.hill--front {
+  fill: var(--hill-to);
+}
+
+.transition--about-projects {
+  --hill-from: var(--deep-blue);
+  --hill-to: var(--dusk-violet);
+}
+
+.transition--projects-skills {
+  --hill-from: var(--dusk-violet);
+  --hill-to: var(--purple);
+}
+
+.transition--skills-experience {
+  --hill-from: var(--purple);
+  --hill-to: var(--coral);
+}
+
+.transition--experience-contact {
+  --hill-from: var(--orange);
+  --hill-to: var(--cream);
+}
+
+/* --------------------------------------------------------------------------
+   6. Sticky header (slim, night, single row; nav scrolls sideways on phones)
    -------------------------------------------------------------------------- */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background-color: var(--navy);
+  background-color: var(--night);
   color: var(--offwhite);
-  border-bottom: 1px solid rgb(250 249 246 / 0.14);
+  border-bottom: 1px solid rgb(var(--pale-yellow-rgb) / 0.14);
 }
 
 .site-header__inner {
@@ -250,7 +329,7 @@ main:focus {
 
 .wordmark:hover,
 .wordmark:focus-visible {
-  color: var(--teal);
+  color: var(--sky);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.28em;
@@ -286,7 +365,7 @@ main:focus {
   align-items: center;
   min-height: 44px;
   padding-inline: clamp(0.45rem, 1.1vw, 0.75rem);
-  color: var(--paper-soft);
+  color: var(--soft-dark);
   font-size: 1rem;
   font-weight: 500;
   line-height: 1;
@@ -301,8 +380,8 @@ main:focus {
 
 .site-nav a:hover,
 .site-nav a:focus-visible {
-  color: var(--teal);
-  text-decoration-color: var(--teal);
+  color: var(--sky);
+  text-decoration-color: var(--sky);
 }
 
 /* Inset ring so the horizontally scrolling nav strip never clips it */
@@ -311,9 +390,9 @@ main:focus {
 }
 
 /* --------------------------------------------------------------------------
-   6. Glow surfaces
-   Static gold glow by default (CSS variables). Stage 3's script.js moves the
-   variables on fine-pointer devices when reduced motion is not requested.
+   7. Glow surfaces
+   Static gold glow by default (CSS variables); script.js moves it on
+   fine-pointer devices when reduced motion is not requested.
    -------------------------------------------------------------------------- */
 .hero,
 .quote-band {
@@ -329,7 +408,7 @@ main:focus {
 
 .quote-band {
   --glow-x: 50%;
-  --glow-y: 34%;
+  --glow-y: 32%;
 }
 
 .hero::before,
@@ -341,26 +420,26 @@ main:focus {
   pointer-events: none;
   background: radial-gradient(
     circle 30rem at var(--glow-x) var(--glow-y),
-    rgb(201 162 75 / 0.3) 0%,
-    rgb(201 162 75 / 0.12) 36%,
-    rgb(201 162 75 / 0) 70%
+    rgb(var(--gold-rgb) / 0.26) 0%,
+    rgb(var(--gold-rgb) / 0.1) 36%,
+    rgb(var(--gold-rgb) / 0) 70%
   );
 }
 
 .quote-band::before {
   background: radial-gradient(
     circle 22rem at var(--glow-x) var(--glow-y),
-    rgb(201 162 75 / 0.28) 0%,
-    rgb(201 162 75 / 0.1) 40%,
-    rgb(201 162 75 / 0) 72%
+    rgb(var(--gold-rgb) / 0.22) 0%,
+    rgb(var(--gold-rgb) / 0.08) 40%,
+    rgb(var(--gold-rgb) / 0) 72%
   );
 }
 
 /* --------------------------------------------------------------------------
-   7. Hero — navy
+   8. Hero — night (old spark composition kept for Stage 1; art arrives in Stage 2)
    -------------------------------------------------------------------------- */
 .hero {
-  background-color: var(--navy);
+  background-color: var(--night);
   color: var(--offwhite);
 }
 
@@ -411,8 +490,8 @@ main:focus {
   grid-area: subtitle;
   align-self: end;
   padding-top: 1.1rem;
-  border-top: 1px solid rgb(250 249 246 / 0.18);
-  color: var(--paper-soft);
+  border-top: 1px solid rgb(var(--offwhite-rgb) / 0.18);
+  color: var(--soft-dark);
   font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
   font-weight: 500;
   line-height: 1.5;
@@ -424,7 +503,7 @@ main:focus {
   align-self: end;
   max-width: 32ch;
   padding-top: 1.1rem;
-  border-top: 1px solid rgb(201 162 75 / 0.6);
+  border-top: 1px solid rgb(var(--gold-rgb) / 0.55);
   color: var(--offwhite);
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 1.8vw, 1.6rem);
@@ -435,26 +514,41 @@ main:focus {
 }
 
 /* --------------------------------------------------------------------------
-   8. Shared section and title styles
-   Surface order: About off-white (navy quote band) → Projects navy →
-   Experience off-white → Skills navy → Contact off-white
+   9. Shared section and title styles
+   Surfaces: About deep blue → Projects dusk violet → Skills purple →
+   Experience coral-to-orange → Contact dawn cream.
    -------------------------------------------------------------------------- */
 .section {
   position: relative;
   padding-block: var(--section-space);
 }
 
-.section--about,
-.section--experience,
-.section--contact {
-  background-color: var(--offwhite);
-  color: var(--navy);
+.section--about {
+  background-color: var(--deep-blue);
+  color: var(--offwhite);
 }
 
-.section--projects,
-.section--skills {
-  background-color: var(--navy);
+.section--projects {
+  background-color: var(--dusk-violet);
   color: var(--offwhite);
+}
+
+.section--skills {
+  background-color: var(--purple);
+  color: var(--offwhite);
+}
+
+.section--experience {
+  background: linear-gradient(180deg, var(--coral) 0%, var(--orange) 100%);
+  color: var(--night);
+}
+
+.section--contact {
+  /* No bottom padding: the full-width sunrise artwork runs into the footer */
+  padding-bottom: 0;
+  overflow: hidden;
+  background-color: var(--cream);
+  color: var(--night);
 }
 
 .section__title {
@@ -476,11 +570,16 @@ main:focus {
   clip-path: var(--spark-clip);
 }
 
+/* The mark switches to night wherever light accents cannot be text */
+.section--experience .section__title::before,
+.section--contact .section__title::before {
+  background-color: var(--night);
+}
+
 /* Editorial split layout: title sits in a narrow left column, content on the right */
 .section--about > .container,
 .section--experience > .container,
-.section--skills > .container,
-.section--contact > .container {
+.section--skills > .container {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.9fr);
   column-gap: clamp(2rem, 6vw, 5.5rem);
@@ -489,60 +588,58 @@ main:focus {
 
 .section--about .section__title,
 .section--experience .section__title,
-.section--skills .section__title,
-.section--contact .section__title {
+.section--skills .section__title {
   margin-bottom: 0;
 }
 
 /* --------------------------------------------------------------------------
-   9. About and highlighted quote
+   10. About and highlighted quote — one deep-blue surface
    -------------------------------------------------------------------------- */
 .about__text {
   max-width: 31em;
-  color: var(--navy);
+  color: var(--offwhite);
   font-size: clamp(1.2rem, 1.75vw, 1.5rem);
   line-height: 1.6;
   letter-spacing: -0.005em;
   text-wrap: pretty;
 }
 
-/* Navy band inside the off-white About section — Oswald appears only here */
+/* Quote sits directly on the deep-blue section; no separate colour band.
+   Cormorant Garamond upright appears only here. */
 .quote-band {
   margin: clamp(3.5rem, 7vw, 6rem) 0 0;
-  padding-block: clamp(4.25rem, 9vw, 7rem);
-  padding-inline: var(--gutter);
-  background-color: var(--navy);
+  padding: clamp(3rem, 6vw, 4.75rem) var(--gutter);
+  background-color: var(--deep-blue);
   color: var(--offwhite);
   text-align: center;
-  border-block: 1px solid rgb(201 162 75 / 0.28);
+  border-block: 1px solid rgb(var(--gold-rgb) / 0.3);
 }
 
 .quote-band__quote {
   position: relative;
   z-index: 1;
-  max-width: 23ch;
+  max-width: 24ch;
   margin-inline: auto;
   font-family: var(--font-quote);
-  font-size: clamp(2rem, 4.8vw, 3.6rem);
+  font-size: clamp(2.25rem, 5vw, 4rem);
   font-weight: 500;
-  line-height: 1.16;
-  letter-spacing: 0.015em;
-  text-transform: uppercase;
+  line-height: 1.08;
+  letter-spacing: 0.005em;
   text-wrap: balance;
 }
 
 .quote-band__quote::before {
   content: "";
   display: block;
-  width: 1.35rem;
-  height: 1.35rem;
-  margin: 0 auto 1.6rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0 auto clamp(1.25rem, 2.5vw, 1.75rem);
   background-color: var(--gold);
   clip-path: var(--spark-clip);
 }
 
 /* --------------------------------------------------------------------------
-   10. Projects — navy
+   11. Projects — dusk violet section, night cards
    -------------------------------------------------------------------------- */
 .projects-grid {
   display: grid;
@@ -555,8 +652,8 @@ main:focus {
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  background-color: var(--navy-raised);
-  border: 1px solid rgb(250 249 246 / 0.09);
+  background-color: var(--night);
+  border: 1px solid rgb(var(--pale-yellow-rgb) / 0.12);
   border-radius: var(--radius-lg);
   transition:
     transform 0.35s var(--ease-out),
@@ -566,14 +663,16 @@ main:focus {
 
 .project-card:hover,
 .project-card:focus-within {
-  border-color: rgb(201 162 75 / 0.45);
-  box-shadow: 0 22px 45px -22px rgb(2 8 20 / 0.75);
+  border-color: rgb(var(--gold-rgb) / 0.58);
+  box-shadow:
+    0 22px 50px -24px rgb(4 4 18 / 0.85),
+    0 0 0 1px rgb(var(--gold-rgb) / 0.18);
 }
 
 .project-card__media {
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  background-color: var(--navy);
+  background-color: var(--deep-blue);
 }
 
 .project-card__media img {
@@ -602,7 +701,7 @@ main:focus {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem 0.75rem;
-  color: var(--paper-soft);
+  color: var(--soft-dark);
   font-size: 1rem;
   line-height: 1.4;
 }
@@ -624,82 +723,7 @@ main:focus {
 }
 
 /* --------------------------------------------------------------------------
-   11. Experience — off-white vertical timeline, newest first
-   -------------------------------------------------------------------------- */
-/* Selector includes the element name so its padding beats the ol[role="list"] reset. */
-ol.timeline {
-  --timeline-indent: clamp(1.75rem, 3.5vw, 2.5rem);
-  position: relative;
-  display: grid;
-  gap: clamp(2.25rem, 4.5vw, 3.25rem);
-  max-width: 44rem;
-  margin: 0;
-  padding: 0 0 0 var(--timeline-indent);
-  list-style: none;
-}
-
-.timeline::before {
-  content: "";
-  position: absolute;
-  top: 0.92rem;
-  bottom: 0.5rem;
-  left: 7px;
-  width: 2px;
-  transform: translateX(-50%);
-  border-radius: 2px;
-  background: linear-gradient(
-    to bottom,
-    var(--gold) 0%,
-    rgb(201 162 75 / 0.5) 55%,
-    rgb(201 162 75 / 0) 100%
-  );
-}
-
-.timeline__item {
-  position: relative;
-}
-
-.timeline__item::before {
-  content: "";
-  position: absolute;
-  top: 0.42rem;
-  left: calc(-1 * var(--timeline-indent) - 1px);
-  width: 16px;
-  height: 16px;
-  background-color: var(--offwhite);
-  border: 4px solid var(--gold);
-  border-radius: 50%;
-  box-shadow: 0 0 0 4px rgb(201 162 75 / 0.16);
-}
-
-.timeline__role {
-  font-size: clamp(1.4rem, 2vw, 1.75rem);
-  line-height: 1.2;
-}
-
-.timeline__org {
-  margin-top: 0.35rem;
-  color: var(--navy);
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-
-.timeline__dates {
-  margin-top: 0.1rem;
-  color: var(--ink-soft);
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-.timeline__desc {
-  max-width: 56ch;
-  margin-top: 0.8rem;
-  color: var(--navy);
-  text-wrap: pretty;
-}
-
-/* --------------------------------------------------------------------------
-   12. Skills — navy, grouped lists (no bars or percentages)
+   12. Skills — purple, grouped lists (temporary chip styling until Stage 3)
    -------------------------------------------------------------------------- */
 .skills-grid {
   display: grid;
@@ -710,7 +734,7 @@ ol.timeline {
 .skill-group {
   position: relative;
   padding-top: 1.25rem;
-  border-top: 1px solid rgb(250 249 246 / 0.16);
+  border-top: 1px solid rgb(var(--offwhite-rgb) / 0.18);
 }
 
 .skill-group::before {
@@ -745,9 +769,9 @@ ol.timeline {
   align-items: center;
   gap: 0.55em;
   padding: 0.38rem 0.9rem 0.4rem;
-  border: 1px solid rgb(250 249 246 / 0.16);
+  border: 1px solid rgb(var(--offwhite-rgb) / 0.17);
   border-radius: 999px;
-  background-color: rgb(250 249 246 / 0.045);
+  background-color: rgb(var(--night-rgb) / 0.26);
   color: var(--offwhite);
   font-size: 1rem;
   line-height: 1.4;
@@ -759,28 +783,110 @@ ol.timeline {
   width: 0.4rem;
   height: 0.4rem;
   border-radius: 50%;
-  background-color: var(--teal);
+  background-color: var(--pale-yellow);
 }
 
 /* --------------------------------------------------------------------------
-   13. Contact — off-white
+   13. Experience — coral-to-orange gradient, night text throughout
+   All text stays full-opacity night: 4.7:1 at the coral top, 7.9:1 at orange.
    -------------------------------------------------------------------------- */
-.section--contact > .container {
-  row-gap: clamp(1.5rem, 3vw, 2rem);
+ol.timeline {
+  --timeline-indent: clamp(1.75rem, 3.5vw, 2.5rem);
+  position: relative;
+  display: grid;
+  gap: clamp(2.25rem, 4.5vw, 3.25rem);
+  max-width: 44rem;
+  margin: 0;
+  padding: 0 0 0 var(--timeline-indent);
+  list-style: none;
 }
 
-.section--contact .section__title {
-  grid-row: 1 / span 2;
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 0.92rem;
+  bottom: 0.5rem;
+  left: 7px;
+  width: 2px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: linear-gradient(
+    to bottom,
+    var(--night) 0%,
+    rgb(var(--night-rgb) / 0.6) 60%,
+    rgb(var(--night-rgb) / 0.22) 100%
+  );
 }
 
-.contact__lead,
-.contact-list {
-  grid-column: 2;
+.timeline__item {
+  position: relative;
+}
+
+.timeline__item::before {
+  content: "";
+  position: absolute;
+  top: 0.42rem;
+  left: calc(-1 * var(--timeline-indent) - 1px);
+  width: 16px;
+  height: 16px;
+  background-color: var(--night);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgb(var(--night-rgb) / 0.18);
+}
+
+.timeline__role {
+  color: var(--night);
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  line-height: 1.2;
+}
+
+.timeline__org {
+  margin-top: 0.35rem;
+  color: var(--night);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.timeline__dates {
+  margin-top: 0.1rem;
+  color: var(--night);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.timeline__desc {
+  max-width: 56ch;
+  margin-top: 0.8rem;
+  color: var(--night);
+  text-wrap: pretty;
+}
+
+/* --------------------------------------------------------------------------
+   14. Contact — dawn cream, night text, and a full-bleed rising sun
+   The copy sits in the cream sky above the wide sunrise panorama, so night
+   text never overlaps the artwork (contrast stays 14.9:1). The sun spans the
+   whole width of the section's bottom edge and its cream foreground flows
+   straight into the footer, covering the bottom of the page.
+   -------------------------------------------------------------------------- */
+.contact__inner {
+  display: block;
+}
+
+.contact__copy {
+  display: grid;
+  min-width: 0;
+  row-gap: clamp(1.25rem, 2.5vw, 1.75rem);
+  padding-bottom: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.contact__copy .section__title {
+  margin-bottom: 0;
 }
 
 .contact__lead {
   max-width: 28em;
-  color: var(--navy);
+  color: var(--night);
   font-size: clamp(1.3rem, 2.1vw, 1.6rem);
   font-weight: 500;
   line-height: 1.45;
@@ -800,45 +906,48 @@ ol.timeline {
   align-items: center;
   gap: 0.5rem 0.9rem;
   padding: 1rem 1.2rem;
-  background-color: #ffffff;
-  border: 1px solid rgb(11 31 58 / 0.14);
+  background-color: var(--offwhite);
+  border: 1px solid rgb(var(--night-rgb) / 0.14);
   border-radius: var(--radius-md);
-  box-shadow: 0 1px 0 rgb(11 31 58 / 0.04);
+  box-shadow: 0 1px 0 rgb(var(--night-rgb) / 0.04);
 }
 
 .contact-list__label {
   flex: 0 0 auto;
   min-width: 5.25rem;
-  color: var(--navy);
+  color: var(--night);
   font-size: 1rem;
   font-weight: 600;
 }
 
-/* Real links added later on light sections: navy and underlined */
-.section--about a,
-.section--experience a,
-.section--contact a {
-  color: var(--navy);
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
-  text-decoration-thickness: 0.08em;
-  overflow-wrap: anywhere;
+/* Full-bleed panorama: fills the viewport width edge to edge. Its natural
+   ratio keeps the whole sky scene on wide screens; on phones a min-height
+   lets the SVG crop the quiet side sky and keep the sun large and centred. */
+.contact__art {
+  width: 100%;
+  line-height: 0;
+  background-color: var(--cream);
 }
 
-.section--about a:hover,
-.section--experience a:hover,
-.section--contact a:hover {
-  text-decoration-thickness: 0.16em;
+.contact__art svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1440 / 520;
+  min-height: 12rem;
 }
 
 /* --------------------------------------------------------------------------
-   14. Footer (slim navy bookend)
+   15. Footer — continues the dawn cream from the artwork's foreground hill
+   No top border: the sunrise flows straight into the footer to the page edge.
    -------------------------------------------------------------------------- */
 .site-footer {
+  /* Positioned so its cream sits above the section's artwork; the negative
+     margin tucks it under the artwork's bottom edge, hiding any sub-pixel seam */
+  position: relative;
+  margin-top: -3px;
   padding-block: 1.5rem;
-  background-color: var(--navy);
-  color: var(--paper-soft);
-  border-top: 1px solid rgb(201 162 75 / 0.28);
+  background-color: var(--cream);
+  color: var(--night);
 }
 
 .site-footer__inner {
@@ -854,44 +963,43 @@ ol.timeline {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--teal);
+  color: var(--night);
   font-weight: 500;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.25em;
   border-radius: 0.3rem;
-  transition: color 0.2s ease;
+  transition: text-decoration-thickness 0.2s ease;
 }
 
 .site-footer a:hover {
-  color: var(--offwhite);
-  text-decoration-color: var(--teal);
+  text-decoration-thickness: 2.5px;
 }
 
 /* --------------------------------------------------------------------------
-   15. Placeholders, badges and links
+   16. Placeholders, badges and links
    Placeholders are always labelled text with a dashed outline — never colour alone.
    -------------------------------------------------------------------------- */
 .placeholder {
   display: inline-block;
   max-width: 100%;
   padding: 0.3em 0.72em;
-  border: 1px dashed rgb(11 31 58 / 0.55);
+  border: 1px dashed rgb(var(--night-rgb) / 0.55);
   border-radius: var(--radius-sm);
-  background-color: rgb(11 31 58 / 0.04);
-  color: var(--navy);
+  background-color: rgb(var(--night-rgb) / 0.04);
+  color: var(--night);
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
-/* On navy cards: light text with a dashed gold outline */
+/* On night cards: off-white text with a dashed gold outline */
 .project-card .placeholder {
   padding: 0.34em 0.85em;
-  border-color: rgb(201 162 75 / 0.85);
+  border-color: rgb(var(--gold-rgb) / 0.85);
   border-radius: 999px;
-  background-color: rgb(201 162 75 / 0.1);
+  background-color: rgb(var(--gold-rgb) / 0.1);
   color: var(--offwhite);
 }
 
@@ -899,23 +1007,60 @@ ol.timeline {
   display: inline-flex;
   align-items: center;
   padding: 0.12em 0.7em;
-  border: 1px solid rgb(201 162 75 / 0.55);
+  border: 1px solid rgb(var(--gold-rgb) / 0.55);
   border-radius: 999px;
-  background-color: rgb(201 162 75 / 0.1);
-  color: var(--gold);
+  background-color: rgb(var(--gold-rgb) / 0.1);
+  color: var(--pale-yellow);
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.5;
   letter-spacing: 0.01em;
 }
 
-/* Real project links, once the placeholders are replaced: teal on navy */
+/* Links on dark surfaces: sky on night, deep blue and dusk violet. */
+.section--about a,
+.section--projects a {
+  color: var(--sky);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+  overflow-wrap: anywhere;
+}
+
+/* Sky text is only 4.4:1 on purple, so links there use pale yellow. */
+.section--skills a {
+  color: var(--pale-yellow);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+  overflow-wrap: anywhere;
+}
+
+/* Links on coral, orange and cream are always night and underlined. */
+.section--experience a,
+.section--contact a {
+  color: var(--night);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+  overflow-wrap: anywhere;
+}
+
+.section--about a:hover,
+.section--projects a:hover,
+.section--skills a:hover,
+.section--experience a:hover,
+.section--contact a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+/* Real project links, once the placeholders are replaced: sky on night cards */
 .project-card__action a,
 a.project-card__link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--teal);
+  color: var(--sky);
   font-weight: 500;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
@@ -929,7 +1074,7 @@ a.project-card__link:hover {
   text-decoration-thickness: 2.5px;
 }
 
-/* Slight lift and cover zoom only for hover-capable, motion-friendly visitors */
+/* Existing gentle lift and cover zoom; Stage 4 adds the fuller zoom + glow. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .project-card:hover,
   .project-card:focus-within {
@@ -943,10 +1088,10 @@ a.project-card__link:hover {
 }
 
 /* --------------------------------------------------------------------------
-   16. Responsive adjustments
+   17. Responsive adjustments
    -------------------------------------------------------------------------- */
 
-/* Tablets and below: stack hero text and every split section */
+/* Tablets and below: stack the hero, the editorial sections and Contact */
 @media (max-width: 56em) {
   .hero__inner {
     grid-template-columns: minmax(0, 1fr);
@@ -969,36 +1114,26 @@ a.project-card__link:hover {
   .hero::before {
     background: radial-gradient(
       circle 16rem at var(--glow-x) var(--glow-y),
-      rgb(201 162 75 / 0.24) 0%,
-      rgb(201 162 75 / 0.09) 38%,
-      rgb(201 162 75 / 0) 72%
+      rgb(var(--gold-rgb) / 0.22) 0%,
+      rgb(var(--gold-rgb) / 0.08) 38%,
+      rgb(var(--gold-rgb) / 0) 72%
     );
   }
 
   .quote-band::before {
     background: radial-gradient(
       circle 14rem at var(--glow-x) var(--glow-y),
-      rgb(201 162 75 / 0.24) 0%,
-      rgb(201 162 75 / 0.09) 40%,
-      rgb(201 162 75 / 0) 72%
+      rgb(var(--gold-rgb) / 0.2) 0%,
+      rgb(var(--gold-rgb) / 0.075) 40%,
+      rgb(var(--gold-rgb) / 0) 72%
     );
   }
 
   .section--about > .container,
   .section--experience > .container,
-  .section--skills > .container,
-  .section--contact > .container {
+  .section--skills > .container {
     grid-template-columns: minmax(0, 1fr);
     row-gap: clamp(1.75rem, 4vw, 2.25rem);
-  }
-
-  .section--contact .section__title {
-    grid-row: auto;
-  }
-
-  .contact__lead,
-  .contact-list {
-    grid-column: 1;
   }
 
   .quote-band {
@@ -1041,7 +1176,7 @@ a.project-card__link:hover {
 }
 
 /* --------------------------------------------------------------------------
-   17. Reduced motion
+   18. Reduced motion
    Hover lift and cover zoom live in a no-preference media query above;
    this block additionally removes transitions and smooth scrolling.
    -------------------------------------------------------------------------- */

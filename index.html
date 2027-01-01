@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mai Nadrine — Game Developer &amp; Designer</title>
   <meta name="description" content="Portfolio of Mai Nadrine, game developer and designer — computer science student and writer. Projects, experience, skills and contact.">
-  <meta name="theme-color" content="#0B1F3A">
+  <meta name="theme-color" content="#191939">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
-  <!-- Fonts: Fraunces (headings), Space Grotesk (body), Oswald (highlighted quote only) -->
+  <!-- Fonts: Fraunces (headings), Space Grotesk (body), Cormorant Garamond upright (highlighted quote only) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&amp;family=Oswald:wght@400..600&amp;family=Space+Grotesk:wght@400..700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&amp;family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&amp;family=Space+Grotesk:wght@400..700&amp;display=swap">
 
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
@@ -26,8 +26,8 @@
         <ul class="site-nav__list">
           <li><a href="#about">About</a></li>
           <li><a href="#projects">Projects</a></li>
-          <li><a href="#experience">Experience</a></li>
           <li><a href="#skills">Skills</a></li>
+          <li><a href="#experience">Experience</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
@@ -51,6 +51,39 @@
       </div>
     </section>
 
+    <!-- Transition: Hero -> About. Brush-stroke swirls appear under the hero only. -->
+    <div class="transition transition--brush" aria-hidden="true">
+      <svg viewBox="0 0 1440 220" preserveAspectRatio="none" focusable="false">
+        <rect width="1440" height="220" fill="#191939"/>
+        <!-- Broad deep-blue wash that becomes the About background -->
+        <path d="M0 150 C 160 124 300 88 486 108 C 688 130 820 168 1012 130 C 1192 94 1320 86 1440 108 L1440 220 L0 220 Z" fill="#1B3A68"/>
+        <path d="M0 186 C 240 160 430 150 660 168 C 900 188 1110 158 1440 166 L1440 220 L0 220 Z" fill="#1B3A68" opacity=".7"/>
+        <!-- Wide swirling brush strokes -->
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-24 132 C 128 92 280 64 452 86 C 590 104 646 136 760 122" stroke="#1B3A68" stroke-width="30" opacity=".94"/>
+          <path d="M 692 128 C 806 164 934 160 1028 114 C 1102 78 1104 34 1042 30 C 986 26 962 72 1004 96 C 1046 120 1112 96 1168 58" stroke="#1B3A68" stroke-width="26" opacity=".92"/>
+          <path d="M 64 82 C 194 38 348 30 482 58" stroke="#1B3A68" stroke-width="16" opacity=".6"/>
+          <path d="M 1212 116 C 1284 96 1352 94 1456 104" stroke="#1B3A68" stroke-width="22" opacity=".86"/>
+          <!-- Thin luminous strokes -->
+          <path d="M 0 118 C 176 82 340 60 520 82 C 700 104 840 140 1022 108" stroke="#6FB8E6" stroke-width="3.5" opacity=".62"/>
+          <path d="M 976 52 C 1006 32 1072 46 1068 82 C 1064 110 1018 116 992 94" stroke="#ECB44D" stroke-width="4.5" opacity=".92"/>
+          <path d="M 118 116 C 232 94 330 92 432 114 C 512 130 584 146 676 140" stroke="#F2E199" stroke-width="2.6" opacity=".72"/>
+          <path d="M 1178 74 C 1244 58 1318 64 1398 88" stroke="#F2E199" stroke-width="2.6" opacity=".7"/>
+          <path d="M 128 70 C 220 48 328 42 420 56" stroke="#ECB44D" stroke-width="3" opacity=".6"/>
+        </g>
+        <!-- Paint specks -->
+        <g>
+          <circle cx="588" cy="64" r="4" fill="#ECB44D" opacity=".9"/>
+          <circle cx="622" cy="46" r="2.4" fill="#F2E199" opacity=".85"/>
+          <circle cx="556" cy="90" r="2.6" fill="#6FB8E6" opacity=".8"/>
+          <circle cx="1240" cy="42" r="2.8" fill="#F2E199" opacity=".8"/>
+          <circle cx="1332" cy="112" r="3.4" fill="#ECB44D" opacity=".85"/>
+          <circle cx="86" cy="158" r="2.8" fill="#6FB8E6" opacity=".75"/>
+          <circle cx="1138" cy="42" r="2.2" fill="#6FB8E6" opacity=".8"/>
+        </g>
+      </svg>
+    </div>
+
     <!-- 2. About -->
     <section class="section section--about" id="about" aria-labelledby="about-title">
       <div class="container">
@@ -61,6 +94,15 @@
         <p class="quote-band__quote">"All great work is made by people, for people."</p>
       </blockquote>
     </section>
+
+    <!-- Transition: About -> Projects. Soft rolling hills. -->
+    <div class="transition transition--hills transition--about-projects" aria-hidden="true">
+      <svg viewBox="0 0 1440 150" preserveAspectRatio="none" focusable="false">
+        <path class="hill hill--back" d="M0 104 C 130 56 270 42 430 72 C 600 104 710 128 900 96 C 1080 66 1210 40 1440 72 L1440 150 L0 150 Z"/>
+        <path class="hill hill--mid" d="M0 124 C 160 86 320 84 500 104 C 700 126 840 76 1040 80 C 1210 84 1330 110 1440 98 L1440 150 L0 150 Z"/>
+        <path class="hill hill--front" d="M0 134 C 180 112 360 112 560 126 C 760 140 900 114 1100 116 C 1250 118 1360 130 1440 126 L1440 150 L0 150 Z"/>
+      </svg>
+    </div>
 
     <!-- 3. Projects -->
     <section class="section section--projects" id="projects" aria-labelledby="projects-title">
@@ -138,31 +180,16 @@
       </div>
     </section>
 
-    <!-- 4. Experience -->
-    <section class="section section--experience" id="experience" aria-labelledby="experience-title">
-      <div class="container">
-        <h2 class="section__title" id="experience-title">Experience</h2>
-        <ol class="timeline" role="list">
+    <!-- Transition: Projects -> Skills. Soft rolling hills. -->
+    <div class="transition transition--hills transition--projects-skills" aria-hidden="true">
+      <svg viewBox="0 0 1440 150" preserveAspectRatio="none" focusable="false">
+        <path class="hill hill--back" d="M0 104 C 130 56 270 42 430 72 C 600 104 710 128 900 96 C 1080 66 1210 40 1440 72 L1440 150 L0 150 Z"/>
+        <path class="hill hill--mid" d="M0 124 C 160 86 320 84 500 104 C 700 126 840 76 1040 80 C 1210 84 1330 110 1440 98 L1440 150 L0 150 Z"/>
+        <path class="hill hill--front" d="M0 134 C 180 112 360 112 560 126 C 760 140 900 114 1100 116 C 1250 118 1360 130 1440 126 L1440 150 L0 150 Z"/>
+      </svg>
+    </div>
 
-          <li class="timeline__item">
-            <h3 class="timeline__role">Academic Member &amp; Content Creator</h3>
-            <p class="timeline__org">FCAI CU GD Club</p>
-            <p class="timeline__dates"><time datetime="2026-09">September 2026</time> – present</p>
-            <p class="timeline__desc">Co-wrote a series and guided students starting out in game development.</p>
-          </li>
-
-          <li class="timeline__item">
-            <h3 class="timeline__role">Head of Content Creation</h3>
-            <p class="timeline__org">Forasak</p>
-            <p class="timeline__dates"><time datetime="2026-05">May 2026</time> – present</p>
-            <p class="timeline__desc">Managing the content creation team and building courses, workshops, and social media series.</p>
-          </li>
-
-        </ol>
-      </div>
-    </section>
-
-    <!-- 5. Skills -->
+    <!-- 4. Skills (temporary chip lists until Stage 3 brings the constellations) -->
     <section class="section section--skills" id="skills" aria-labelledby="skills-title">
       <div class="container">
         <h2 class="section__title" id="skills-title">Skills</h2>
@@ -206,23 +233,147 @@
       </div>
     </section>
 
+    <!-- Transition: Skills -> Experience. Soft rolling hills. -->
+    <div class="transition transition--hills transition--skills-experience" aria-hidden="true">
+      <svg viewBox="0 0 1440 150" preserveAspectRatio="none" focusable="false">
+        <path class="hill hill--back" d="M0 104 C 130 56 270 42 430 72 C 600 104 710 128 900 96 C 1080 66 1210 40 1440 72 L1440 150 L0 150 Z"/>
+        <path class="hill hill--mid" d="M0 124 C 160 86 320 84 500 104 C 700 126 840 76 1040 80 C 1210 84 1330 110 1440 98 L1440 150 L0 150 Z"/>
+        <path class="hill hill--front" d="M0 134 C 180 112 360 112 560 126 C 760 140 900 114 1100 116 C 1250 118 1360 130 1440 126 L1440 150 L0 150 Z"/>
+      </svg>
+    </div>
+
+    <!-- 5. Experience -->
+    <section class="section section--experience" id="experience" aria-labelledby="experience-title">
+      <div class="container">
+        <h2 class="section__title" id="experience-title">Experience</h2>
+        <ol class="timeline" role="list">
+
+          <li class="timeline__item">
+            <h3 class="timeline__role">Academic Member &amp; Content Creator</h3>
+            <p class="timeline__org">FCAI CU GD Club</p>
+            <p class="timeline__dates"><time datetime="2026-09">September 2026</time> – present</p>
+            <p class="timeline__desc">Co-wrote a series and guided students starting out in game development.</p>
+          </li>
+
+          <li class="timeline__item">
+            <h3 class="timeline__role">Head of Content Creation</h3>
+            <p class="timeline__org">Forasak</p>
+            <p class="timeline__dates"><time datetime="2026-05">May 2026</time> – present</p>
+            <p class="timeline__desc">Managing the content creation team and building courses, workshops, and social media series.</p>
+          </li>
+
+        </ol>
+      </div>
+    </section>
+
+    <!-- Transition: Experience -> Contact. Soft rolling hills. -->
+    <div class="transition transition--hills transition--experience-contact" aria-hidden="true">
+      <svg viewBox="0 0 1440 150" preserveAspectRatio="none" focusable="false">
+        <path class="hill hill--back" d="M0 104 C 130 56 270 42 430 72 C 600 104 710 128 900 96 C 1080 66 1210 40 1440 72 L1440 150 L0 150 Z"/>
+        <path class="hill hill--mid" d="M0 124 C 160 86 320 84 500 104 C 700 126 840 76 1040 80 C 1210 84 1330 110 1440 98 L1440 150 L0 150 Z"/>
+        <path class="hill hill--front" d="M0 134 C 180 112 360 112 560 126 C 760 140 900 114 1100 116 C 1250 118 1360 130 1440 126 L1440 150 L0 150 Z"/>
+      </svg>
+    </div>
+
     <!-- 6. Contact -->
     <section class="section section--contact" id="contact" aria-labelledby="contact-title">
-      <div class="container">
-        <h2 class="section__title" id="contact-title">Contact</h2>
-        <p class="contact__lead">Open to internships, freelance work and new connections.</p>
-        <ul class="contact-list" role="list">
-          <li class="contact-list__item">
-            <span class="contact-list__label">Email</span>
-            <!-- PLACEHOLDER: email address. Replace the span with <a href="mailto:REAL_EMAIL">REAL_EMAIL</a> -->
-            <span class="placeholder">[Email address — placeholder]</span>
-          </li>
-          <li class="contact-list__item">
-            <span class="contact-list__label">LinkedIn</span>
-            <!-- PLACEHOLDER: LinkedIn profile link. Replace the span with <a href="REAL_LINKEDIN_URL">Profile name or link text</a> -->
-            <span class="placeholder">[LinkedIn link — placeholder]</span>
-          </li>
-        </ul>
+      <div class="container contact__inner">
+        <div class="contact__copy">
+          <h2 class="section__title" id="contact-title">Contact</h2>
+          <p class="contact__lead">Open to internships, freelance work and new connections.</p>
+          <ul class="contact-list" role="list">
+            <li class="contact-list__item">
+              <span class="contact-list__label">Email</span>
+              <!-- PLACEHOLDER: email address. Replace the span with <a href="mailto:REAL_EMAIL">REAL_EMAIL</a> -->
+              <span class="placeholder">[Email address — placeholder]</span>
+            </li>
+            <li class="contact-list__item">
+              <span class="contact-list__label">LinkedIn</span>
+              <!-- PLACEHOLDER: LinkedIn profile link. Replace the span with <a href="REAL_LINKEDIN_URL">Profile name or link text</a> -->
+              <span class="placeholder">[LinkedIn link — placeholder]</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Decorative: the rising sun of dawn, full-bleed across the whole bottom of the page. Artwork only, no text. -->
+      <div class="contact__art" aria-hidden="true">
+        <svg viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" focusable="false">
+          <defs>
+            <!-- Flattened glow: reaches zero before the top edge of the SVG, so no seam shows against the cream section -->
+            <radialGradient id="contact-sun-glow" cx="720" cy="372" r="560" gradientUnits="userSpaceOnUse" gradientTransform="translate(720 372) scale(1 0.62) translate(-720 -372)">
+              <stop offset="0" stop-color="#F2E199" stop-opacity=".7"/>
+              <stop offset=".46" stop-color="#ECB44D" stop-opacity=".28"/>
+              <stop offset="1" stop-color="#ECB44D" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="contact-sun-disc" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F2E199"/>
+              <stop offset=".58" stop-color="#ECB44D"/>
+              <stop offset="1" stop-color="#D9624F"/>
+            </linearGradient>
+            <clipPath id="contact-sun-clip">
+              <rect x="0" y="0" width="1440" height="372"/>
+            </clipPath>
+          </defs>
+
+          <circle cx="720" cy="372" r="560" fill="url(#contact-sun-glow)"/>
+
+          <!-- Sun and rays, cut at the horizon -->
+          <g clip-path="url(#contact-sun-clip)">
+            <g fill="none" stroke="#ECB44D" stroke-width="6" stroke-linecap="round" opacity=".92">
+              <line x1="720" y1="196" x2="720" y2="64"/>
+              <line x1="720" y1="196" x2="720" y2="80" transform="rotate(18 720 372)"/>
+              <line x1="720" y1="196" x2="720" y2="80" transform="rotate(-18 720 372)"/>
+              <line x1="720" y1="196" x2="720" y2="94" transform="rotate(36 720 372)"/>
+              <line x1="720" y1="196" x2="720" y2="94" transform="rotate(-36 720 372)"/>
+              <line x1="720" y1="196" x2="720" y2="110" transform="rotate(54 720 372)"/>
+              <line x1="720" y1="196" x2="720" y2="110" transform="rotate(-54 720 372)"/>
+              <line x1="720" y1="196" x2="720" y2="130" transform="rotate(72 720 372)"/>
+              <line x1="720" y1="196" x2="720" y2="130" transform="rotate(-72 720 372)"/>
+            </g>
+            <g fill="none" stroke="#D9624F" stroke-width="4" stroke-linecap="round" opacity=".68">
+              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(9 720 372)"/>
+              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(-9 720 372)"/>
+              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(27 720 372)"/>
+              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(-27 720 372)"/>
+              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(45 720 372)"/>
+              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(-45 720 372)"/>
+              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(63 720 372)"/>
+              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(-63 720 372)"/>
+              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(81 720 372)"/>
+              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(-81 720 372)"/>
+            </g>
+
+            <!-- Sun disc -->
+            <circle cx="720" cy="372" r="150" fill="url(#contact-sun-disc)"/>
+            <circle cx="720" cy="372" r="118" fill="none" stroke="#F6F0DC" stroke-opacity=".34" stroke-width="2.5"/>
+            <circle cx="720" cy="372" r="86" fill="none" stroke="#F6F0DC" stroke-opacity=".26" stroke-width="2.5"/>
+            <circle cx="720" cy="372" r="52" fill="none" stroke="#F6F0DC" stroke-opacity=".2" stroke-width="2.5"/>
+          </g>
+
+          <!-- Quiet morning stars and a few early birds -->
+          <g fill="#ECB44D">
+            <circle cx="116" cy="92" r="3.6" opacity=".85"/>
+            <circle cx="246" cy="154" r="2.2" opacity=".7"/>
+            <circle cx="396" cy="74" r="2.6" opacity=".75"/>
+            <circle cx="1324" cy="96" r="3.4" opacity=".85"/>
+            <circle cx="1196" cy="160" r="2.2" opacity=".7"/>
+            <circle cx="1064" cy="78" r="2.6" opacity=".7"/>
+          </g>
+          <path d="M176 186 L178.4 193.6 L186 196 L178.4 198.4 L176 206 L173.6 198.4 L166 196 L173.6 193.6 Z" fill="#F2E199" opacity=".9"/>
+          <path d="M1272 190 L1273.8 195.8 L1279.5 197.5 L1273.8 199.2 L1272 205 L1270.2 199.2 L1264.5 197.5 L1270.2 195.8 Z" fill="#F2E199" opacity=".9"/>
+          <g fill="none" stroke="#191939" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".36">
+            <path d="M308 214 Q 320 204 332 214 Q 344 204 356 214"/>
+            <path d="M1100 184 Q 1110 176 1120 184 Q 1130 176 1140 184"/>
+            <path d="M1044 222 Q 1052 215 1060 222 Q 1068 215 1076 222" stroke-width="2.4"/>
+          </g>
+
+          <!-- Rolling horizon: orange, coral, pale-yellow fields, then cream flowing into the footer -->
+          <path d="M0 368 C 120 350 250 348 380 364 C 510 380 630 378 760 366 C 890 354 1000 360 1120 374 C 1240 388 1350 380 1440 364 L1440 520 L0 520 Z" fill="#F0A04B" opacity=".92"/>
+          <path d="M0 410 C 140 392 280 392 420 408 C 560 424 700 422 840 410 C 980 398 1120 400 1260 414 C 1340 422 1400 418 1440 410 L1440 520 L0 520 Z" fill="#D9624F" opacity=".9"/>
+          <path d="M0 450 C 160 434 330 438 500 452 C 670 466 830 452 1000 442 C 1160 432 1310 440 1440 450 L1440 520 L0 520 Z" fill="#F2E199" opacity=".92"/>
+          <path d="M0 480 C 170 464 350 468 520 480 C 690 492 850 480 1020 470 C 1180 461 1320 468 1440 478 L1440 520 L0 520 Z" fill="#F6F0DC"/>
+        </svg>
       </div>
     </section>
 
