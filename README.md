@@ -13,7 +13,7 @@ The site is plain HTML, CSS and JavaScript — no framework, no build step, no a
 - `script.js` — optional enhancements: the page-wide cursor glow, header height sync, phone nav focus reveal, ambient hero motion toggle and gentle scroll reveals
 - `assets/` — favicon and project cover images
 
-The page works without JavaScript: all sections, illustrations, constellations and links remain visible and static, and the pause control stays hidden. When motion is enabled, a `Pause motion` / `Resume motion` button in the header pauses or resumes the hero’s twinkling stars, orbiting moon body and window lighting; visitors with `prefers-reduced-motion: reduce` get the static experience automatically. The project cover images currently appear as clearly marked placeholders until the final ones are supplied.
+The page works without JavaScript: all sections, illustrations, constellations and links remain visible and static, and the pause control stays hidden. When motion is enabled, a `Pause motion` / `Resume motion` button in the header pauses or resumes the hero’s twinkling stars, orbiting moon body and window lighting; visitors with `prefers-reduced-motion: reduce` get the static experience automatically.
 
 ## Built with AI assistance
 
