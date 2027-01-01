@@ -16,7 +16,8 @@
     <rect x="1034" y="230" width="48" height="6" rx="3" fill="#ECB44D"/>
   </g>
   <path d="M672 400 C 760 382 826 330 886 262 S 966 190 1004 176" fill="none" stroke="#6FB8E6" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 18"/>
-  <path d="M1040 118 Q1049 150 1082 160 Q1049 170 1040 202 Q1031 170 998 160 Q1031 150 1040 118 Z" fill="#ECB44D"/>
+  <circle cx="1040" cy="160" r="10" fill="#ECB44D" fill-opacity=".9"/>
+  <circle cx="1058" cy="136" r="3.4" fill="#6FB8E6" fill-opacity=".8"/>
   <circle cx="622" cy="184" r="3" fill="#FAF9F6" fill-opacity=".35"/>
   <circle cx="1108" cy="140" r="3" fill="#6FB8E6" fill-opacity=".8"/>
   <circle cx="640" cy="332" r="2.5" fill="#ECB44D" fill-opacity=".7"/>

@@ -37,17 +37,331 @@
   <main id="main" tabindex="-1">
 
     <!-- 1. Hero -->
-    <section class="hero" id="hero" aria-labelledby="hero-title" data-glow>
+    <section class="hero" id="hero" aria-labelledby="hero-title">
       <div class="hero__inner container">
-        <svg class="spark" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
-          <path d="M32 4c2 17 11 26 28 28-17 2-26 11-28 28-2-17-11-26-28-28 17-2 26-11 28-28Z" fill="currentColor"/>
-        </svg>
-        <h1 class="hero__title" id="hero-title">
-          <span class="hero__title-line">Game Developer</span>
-          <span class="hero__title-line"><span class="hero__amp">&amp;</span> Designer</span>
-        </h1>
-        <p class="hero__subtitle">Computer Science Student | Writer</p>
-        <p class="hero__quote">I make games and write because I see potential worth bringing to life.</p>
+        <div class="hero__copy">
+          <h1 class="hero__title" id="hero-title">
+            <span class="hero__title-line">Game Developer</span>
+            <span class="hero__title-line"><span class="hero__amp">&amp;</span> Designer</span>
+          </h1>
+          <p class="hero__subtitle">Computer Science Student | Writer</p>
+          <p class="hero__quote">I make games and write because I see potential worth bringing to life.</p>
+        </div>
+
+        <!-- Original static night-sky illustration (Stage 2, redrawn in a painterly,
+             restrained style): textured golden moon, orbit ring, round stars, curved
+             sky brush strokes, a layered sleeping-city silhouette with a few warm
+             windows, small signal tower and subtle grain. No outlines. Motion arrives
+             in Stage 4; this stage is fully static. -->
+        <div class="hero__art">
+          <svg class="hero-art" viewBox="0 0 600 560" role="img" aria-labelledby="hero-art-title hero-art-desc" focusable="false">
+            <title id="hero-art-title">Golden moon over a sleeping city and signal tower</title>
+            <desc id="hero-art-desc">A painterly night sky: a textured golden moon with a soft glow sits inside a sky-blue orbit ring carrying a small orbiting body, surrounded by small round pale-yellow, gold and sky-blue stars and a few curved brush strokes. Below, a sleeping city rises as layered dark silhouettes with a handful of irregular warm windows, and a small signal tower with a glowing beacon sends soft arcs into the sky. A fine grain lies over the scene.</desc>
+            <defs>
+              <radialGradient id="hero-moon-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#F2E199" stop-opacity=".42"/>
+                <stop offset=".44" stop-color="#ECB44D" stop-opacity=".17"/>
+                <stop offset="1" stop-color="#ECB44D" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="hero-moon-disc" cx="37%" cy="32%" r="80%">
+                <stop offset="0" stop-color="#FCF2C6"/>
+                <stop offset=".34" stop-color="#F2E199"/>
+                <stop offset=".72" stop-color="#ECB44D"/>
+                <stop offset="1" stop-color="#D3912F"/>
+              </radialGradient>
+              <radialGradient id="hero-horizon-warm" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#ECB44D" stop-opacity=".24"/>
+                <stop offset=".5" stop-color="#ECB44D" stop-opacity=".1"/>
+                <stop offset="1" stop-color="#ECB44D" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="hero-body-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#F2E199" stop-opacity=".55"/>
+                <stop offset="1" stop-color="#F2E199" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="hero-wash-blue" x1="0" y1="0" x2="1" y2=".4">
+                <stop offset="0" stop-color="#1B3A68" stop-opacity=".92"/>
+                <stop offset=".68" stop-color="#1B3A68" stop-opacity=".62"/>
+                <stop offset="1" stop-color="#1B3A68" stop-opacity=".18"/>
+              </linearGradient>
+              <linearGradient id="hero-wash-violet" x1="0" y1="0" x2="1" y2=".3">
+                <stop offset="0" stop-color="#333A72" stop-opacity=".7"/>
+                <stop offset="1" stop-color="#333A72" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="hero-city-far-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#2B2B68"/>
+                <stop offset="1" stop-color="#1E1E4E"/>
+              </linearGradient>
+              <linearGradient id="hero-city-mid-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#1E1E4D"/>
+                <stop offset="1" stop-color="#15153A"/>
+              </linearGradient>
+              <linearGradient id="hero-city-near-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#131332"/>
+                <stop offset="1" stop-color="#0D0D23"/>
+              </linearGradient>
+              <clipPath id="hero-moon-clip">
+                <circle cx="300" cy="206" r="112"/>
+              </clipPath>
+              <radialGradient id="hero-grain-fade" cx="50%" cy="50%" r="64%">
+                <stop offset="0" stop-color="#fff"/>
+                <stop offset=".62" stop-color="#fff"/>
+                <stop offset="1" stop-color="#000"/>
+              </radialGradient>
+              <mask id="hero-grain-mask" maskContentUnits="objectBoundingBox">
+                <rect width="1" height="1" fill="url(#hero-grain-fade)"/>
+              </mask>
+
+              <!-- Painterly edges: slight turbulence displacement gives brush-shaped edges -->
+              <filter id="hero-brush-wash" x="-15%" y="-20%" width="130%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.012 0.05" numOctaves="3" seed="6" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+              <filter id="hero-brush-stroke" x="-12%" y="-25%" width="124%" height="150%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.045 0.09" numOctaves="2" seed="3" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+
+              <!-- Moon texture: soft maria strokes, feathered, no round craters -->
+              <filter id="hero-moon-maria" x="-25%" y="-50%" width="150%" height="200%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.022 0.07" numOctaves="2" seed="5" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+                <feGaussianBlur in="displaced" stdDeviation="4"/>
+              </filter>
+              <!-- Fine mottled texture on the moon, blended with soft-light -->
+              <filter id="hero-moon-mottle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.022 0.032" numOctaves="4" seed="12" result="noise"/>
+                <feColorMatrix in="noise" type="saturate" values="0" result="gray"/>
+                <feComponentTransfer in="gray">
+                  <feFuncR type="linear" slope="1.55" intercept="-0.28"/>
+                  <feFuncG type="linear" slope="1.55" intercept="-0.28"/>
+                  <feFuncB type="linear" slope="1.55" intercept="-0.28"/>
+                  <feFuncA type="linear" slope="0" intercept="1"/>
+                </feComponentTransfer>
+              </filter>
+              <!-- Subtle paper-like grain: warm specks, faded to nothing at the edges -->
+              <filter id="hero-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" seed="9" stitchTiles="stitch" result="noise"/>
+                <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.98  0 0 0 0 0.93  0 0 0 0 0.82  0.95 0 0 0 -0.34"/>
+              </filter>
+            </defs>
+
+            <!-- Warm wash along the horizon, fading out well before the top edge -->
+            <ellipse cx="316" cy="462" rx="300" ry="104" fill="url(#hero-horizon-warm)"/>
+
+            <!-- Curved sky brush strokes: broad blue washes behind the moon -->
+            <g class="hero-art__sky-washes" filter="url(#hero-brush-wash)">
+              <path d="M 22 286 C 62 192 176 74 332 46 C 420 30 512 44 584 92 C 496 68 408 68 320 90 C 190 122 92 202 22 286 Z" fill="url(#hero-wash-blue)"/>
+              <path d="M 28 402 C 84 346 160 306 252 300 C 176 320 100 350 28 402 Z" fill="url(#hero-wash-violet)"/>
+              <path d="M 310 420 C 380 384 486 362 586 390 C 498 386 406 400 310 420 Z" fill="#1B3A68" opacity=".42"/>
+            </g>
+
+            <!-- Thin curved brush strokes in the sky, restrained -->
+            <g class="hero-art__sky-strokes" fill="none" stroke-linecap="round" filter="url(#hero-brush-stroke)">
+              <path d="M 404 118 C 464 132 522 166 558 216" stroke="#6FB8E6" stroke-width="6" opacity=".16"/>
+              <path d="M 404 118 C 464 132 522 166 558 216" stroke="#6FB8E6" stroke-width="2.2" opacity=".4"/>
+              <path d="M 42 210 C 68 172 104 144 148 122" stroke="#6FB8E6" stroke-width="4.5" opacity=".2"/>
+              <path d="M 42 210 C 68 172 104 144 148 122" stroke="#6FB8E6" stroke-width="1.8" opacity=".38"/>
+              <path d="M 486 256 C 526 264 558 282 584 308" stroke="#6FB8E6" stroke-width="3.4" opacity=".22"/>
+              <path d="M 56 326 C 110 302 170 290 234 290" stroke="#6FB8E6" stroke-width="3" opacity=".2"/>
+              <path d="M 112 128 C 146 100 186 78 232 63" stroke="#ECB44D" stroke-width="3" opacity=".34"/>
+              <path d="M 446 70 C 474 74 498 86 518 104" stroke="#F2E199" stroke-width="2" opacity=".36"/>
+              <path d="M 340 66 C 366 58 392 56 418 60" stroke="#1B3A68" stroke-width="7" opacity=".55"/>
+            </g>
+
+            <!-- Small round stars: varied size, colour and opacity (Stage 4 twinkles these) -->
+            <g class="hero-art__stars">
+              <circle class="hero-art__star" style="--i:0" cx="52" cy="82" r="3" fill="#F2E199" opacity=".88"/>
+              <circle class="hero-art__star" style="--i:1" cx="98" cy="38" r="1.3" fill="#F2E199" opacity=".5"/>
+              <circle class="hero-art__star" style="--i:2" cx="150" cy="152" r="1.8" fill="#F2E199" opacity=".68"/>
+              <circle class="hero-art__star" style="--i:3" cx="198" cy="50" r="2.7" fill="#ECB44D" opacity=".82"/>
+              <circle class="hero-art__star" style="--i:4" cx="244" cy="102" r="1.2" fill="#F2E199" opacity=".5"/>
+              <circle class="hero-art__star" style="--i:5" cx="360" cy="34" r="2" fill="#F2E199" opacity=".78"/>
+              <circle class="hero-art__star" style="--i:6" cx="420" cy="86" r="1.4" fill="#6FB8E6" opacity=".58"/>
+              <circle class="hero-art__star" style="--i:7" cx="470" cy="46" r="2.6" fill="#F2E199" opacity=".86"/>
+              <circle class="hero-art__star" style="--i:8" cx="538" cy="94" r="1.7" fill="#ECB44D" opacity=".7"/>
+              <circle class="hero-art__star" style="--i:9" cx="576" cy="160" r="2.4" fill="#F2E199" opacity=".82"/>
+              <circle class="hero-art__star" style="--i:10" cx="560" cy="218" r="1.2" fill="#6FB8E6" opacity=".5"/>
+              <circle class="hero-art__star" style="--i:11" cx="566" cy="294" r="1.9" fill="#F2E199" opacity=".68"/>
+              <circle class="hero-art__star" style="--i:12" cx="508" cy="352" r="1.3" fill="#F2E199" opacity=".48"/>
+              <circle class="hero-art__star" style="--i:13" cx="446" cy="320" r="2.1" fill="#ECB44D" opacity=".74"/>
+              <circle class="hero-art__star" style="--i:14" cx="416" cy="376" r="1.1" fill="#6FB8E6" opacity=".45"/>
+              <circle class="hero-art__star" style="--i:15" cx="154" cy="300" r="2.4" fill="#F2E199" opacity=".8"/>
+              <circle class="hero-art__star" style="--i:16" cx="102" cy="270" r="1.4" fill="#F2E199" opacity=".55"/>
+              <circle class="hero-art__star" style="--i:17" cx="58" cy="338" r="1.9" fill="#ECB44D" opacity=".68"/>
+              <circle class="hero-art__star" style="--i:18" cx="192" cy="350" r="1.2" fill="#F2E199" opacity=".5"/>
+              <circle class="hero-art__star" style="--i:19" cx="30" cy="182" r="2" fill="#6FB8E6" opacity=".66"/>
+              <circle class="hero-art__star" style="--i:20" cx="232" cy="382" r="1.4" fill="#F2E199" opacity=".55"/>
+              <circle class="hero-art__star" style="--i:21" cx="330" cy="398" r="1.1" fill="#F2E199" opacity=".4"/>
+              <circle class="hero-art__star" style="--i:22" cx="392" cy="54" r="1.5" fill="#6FB8E6" opacity=".52"/>
+              <circle class="hero-art__star" style="--i:23" cx="518" cy="326" r="1.1" fill="#F2E199" opacity=".4"/>
+            </g>
+
+            <!-- Orbit ring, back half (passes behind the moon) -->
+            <path class="hero-art__orbit-back" d="M 76.99 269.95 A 232 61 -16 0 1 523.01 142.05" fill="none" stroke="#6FB8E6" stroke-width="2.2" stroke-linecap="round" opacity=".46"/>
+
+            <!-- Moon: soft glow, painted disc, mottled texture and feathered maria (no round craters) -->
+            <circle class="hero-art__moon-glow" cx="300" cy="206" r="198" fill="url(#hero-moon-glow)"/>
+            <g class="hero-art__moon" clip-path="url(#hero-moon-clip)">
+              <circle cx="300" cy="206" r="112" fill="url(#hero-moon-disc)"/>
+              <rect x="182" y="88" width="236" height="236" filter="url(#hero-moon-mottle)" opacity=".55" style="mix-blend-mode: soft-light"/>
+              <g class="hero-art__maria" filter="url(#hero-moon-maria)">
+                <path d="M 202 176 C 232 142 288 126 340 142 C 306 154 262 168 226 196 C 216 190 208 184 202 176 Z" fill="#C4862A" opacity=".42"/>
+                <path d="M 248 244 C 282 224 330 218 364 234 C 330 246 292 254 258 266 C 254 258 250 250 248 244 Z" fill="#C4862A" opacity=".34"/>
+                <path d="M 306 108 C 332 100 360 110 376 132 C 352 130 330 126 306 124 Z" fill="#C98B2E" opacity=".3"/>
+                <path d="M 336 186 C 354 180 372 186 382 200 C 366 202 350 200 338 198 Z" fill="#C98B2E" opacity=".28"/>
+                <path d="M 210 182 C 238 142 282 112 334 102 C 296 122 256 150 230 194 Z" fill="#FFF2C2" opacity=".36"/>
+              </g>
+            </g>
+
+            <!-- Orbit ring, front half (crosses in front of the moon) -->
+            <path class="hero-art__orbit-front" d="M 523.01 142.05 A 232 61 -16 0 1 76.99 269.95" fill="none" stroke="#6FB8E6" stroke-width="2.7" stroke-linecap="round" opacity=".88"/>
+
+            <!-- Small orbiting body resting on the ring -->
+            <g class="hero-art__orbit-body">
+              <circle cx="465.4" cy="119.5" r="16" fill="url(#hero-body-glow)"/>
+              <circle cx="465.4" cy="119.5" r="6.2" fill="#F2E199"/>
+              <circle cx="467.4" cy="121.4" r="3.6" fill="#E0A53E" opacity=".5"/>
+              <circle cx="463.6" cy="117.3" r="1.6" fill="#FFF8DD" opacity=".9"/>
+            </g>
+
+            <!-- Sleeping city: distant silhouette layer (no outlines) -->
+            <g class="hero-art__city-far" fill="url(#hero-city-far-fill)">
+              <rect x="0" y="448" width="34" height="112"/>
+              <rect x="34" y="438" width="24" height="122"/>
+              <path d="M 32 438 L 46 424 L 60 438 Z"/>
+              <rect x="60" y="456" width="40" height="104"/>
+              <rect x="100" y="440" width="38" height="120"/>
+              <rect x="108" y="432" width="22" height="8"/>
+              <rect x="117" y="416" width="3" height="18"/>
+              <rect x="138" y="450" width="30" height="110"/>
+              <rect x="168" y="434" width="46" height="126"/>
+              <path d="M 166 434 L 191 412 L 216 434 Z"/>
+              <rect x="214" y="452" width="34" height="108"/>
+              <rect x="248" y="442" width="26" height="118"/>
+              <rect x="274" y="458" width="40" height="102"/>
+              <rect x="314" y="438" width="34" height="122"/>
+              <path d="M 312 438 L 331 424 L 350 438 Z"/>
+              <rect x="348" y="454" width="34" height="106"/>
+              <rect x="382" y="442" width="30" height="118"/>
+              <rect x="412" y="460" width="38" height="100"/>
+              <rect x="450" y="436" width="36" height="124"/>
+              <path d="M 448 436 L 468 420 L 488 436 Z"/>
+              <rect x="486" y="452" width="34" height="108"/>
+              <rect x="520" y="444" width="30" height="116"/>
+              <rect x="550" y="458" width="50" height="102"/>
+            </g>
+
+            <!-- A few irregular warm windows, far layer (Stage 4 lights them in sequence) -->
+            <g class="hero-art__windows hero-art__windows--far" fill="#ECB44D" opacity=".8">
+              <rect class="hero-art__window" style="--i:0" x="40" y="466" width="4.4" height="6" rx="0.8"/>
+              <rect class="hero-art__window" style="--i:1" x="106" y="452" width="3.6" height="5.2" rx="0.7"/>
+              <rect class="hero-art__window" style="--i:2" x="266" y="446" width="4.6" height="6.2" rx="0.8"/>
+              <rect class="hero-art__window" style="--i:3" x="466" y="444" width="3.4" height="4.8" rx="0.7"/>
+            </g>
+
+            <!-- Sleeping city: middle silhouette layer with roofs and a water tower -->
+            <g class="hero-art__city-mid" fill="url(#hero-city-mid-fill)">
+              <rect x="0" y="494" width="28" height="66"/>
+              <rect x="28" y="478" width="42" height="82"/>
+              <path d="M 26 478 L 49 462 L 72 478 Z"/>
+              <rect x="70" y="500" width="36" height="60"/>
+              <rect x="106" y="486" width="46" height="74"/>
+              <path d="M 102 486 L 129 466 L 156 486 Z"/>
+              <rect x="136" y="470" width="5" height="16"/>
+              <rect x="156" y="506" width="36" height="54"/>
+              <rect x="192" y="482" width="34" height="78"/>
+              <rect x="198" y="468" width="2.4" height="14"/>
+              <rect x="215" y="468" width="2.4" height="14"/>
+              <rect x="194" y="452" width="28" height="16" rx="2"/>
+              <path d="M 192 454 L 208 442 L 224 454 Z"/>
+              <rect x="226" y="498" width="40" height="62"/>
+              <rect x="266" y="476" width="40" height="84"/>
+              <rect x="274" y="466" width="24" height="10"/>
+              <rect x="306" y="494" width="34" height="66"/>
+              <rect x="340" y="480" width="38" height="80"/>
+              <path d="M 336 480 L 359 462 L 382 480 Z"/>
+              <rect x="384" y="502" width="36" height="58"/>
+              <rect x="420" y="484" width="34" height="76"/>
+              <rect x="425" y="472" width="5" height="12"/>
+              <rect x="454" y="498" width="38" height="62"/>
+              <rect x="492" y="478" width="38" height="82"/>
+              <path d="M 488 478 L 511 460 L 534 478 Z"/>
+              <rect x="534" y="494" width="28" height="66"/>
+              <rect x="562" y="482" width="38" height="78"/>
+              <path d="M 558 482 L 581 466 L 604 482 Z"/>
+            </g>
+
+            <!-- Irregular warm windows, middle layer -->
+            <g class="hero-art__windows hero-art__windows--mid" fill="#F2E199">
+              <rect class="hero-art__window" style="--i:4" x="86" y="514" width="5.4" height="7.6" rx="1"/>
+              <rect class="hero-art__window" style="--i:5" x="242" y="506" width="4.2" height="6.4" rx="0.8" transform="rotate(-2 244 509)"/>
+              <rect class="hero-art__window" style="--i:6" x="394" y="512" width="6" height="5" rx="0.9"/>
+            </g>
+
+            <!-- Sleeping city: near foreground silhouette -->
+            <g class="hero-art__city-near" fill="url(#hero-city-near-fill)">
+              <rect x="0" y="534" width="30" height="26"/>
+              <rect x="26" y="542" width="36" height="18"/>
+              <rect x="58" y="528" width="34" height="32"/>
+              <path d="M 54 528 L 75 514 L 96 528 Z"/>
+              <rect x="92" y="540" width="34" height="20"/>
+              <rect x="122" y="534" width="32" height="26"/>
+              <rect x="146" y="522" width="5" height="12"/>
+              <rect x="158" y="546" width="46" height="14"/>
+              <rect x="204" y="536" width="30" height="24"/>
+              <path d="M 200 536 L 219 524 L 238 536 Z"/>
+              <rect x="234" y="548" width="50" height="12"/>
+              <rect x="288" y="540" width="30" height="20"/>
+              <rect x="322" y="528" width="28" height="32"/>
+              <rect x="350" y="544" width="38" height="16"/>
+              <rect x="392" y="534" width="32" height="26"/>
+              <path d="M 388 534 L 408 520 L 428 534 Z"/>
+              <rect x="426" y="546" width="38" height="14"/>
+              <rect x="464" y="536" width="32" height="24"/>
+              <rect x="498" y="544" width="36" height="16"/>
+              <rect x="536" y="528" width="30" height="32"/>
+              <path d="M 532 528 L 551 516 L 570 528 Z"/>
+              <rect x="566" y="540" width="34" height="20"/>
+              <rect x="0" y="552" width="600" height="8"/>
+            </g>
+
+            <!-- Irregular warm windows, near layer -->
+            <g class="hero-art__windows hero-art__windows--near" fill="#F2E199">
+              <rect class="hero-art__window" style="--i:7" x="68" y="540" width="5.4" height="7.2" rx="1"/>
+              <rect class="hero-art__window" style="--i:8" x="334" y="540" width="4.2" height="6" rx="0.8"/>
+            </g>
+
+            <!-- Small signal tower: painted silhouette, beacon and soft arcs (no outlines) -->
+            <g class="hero-art__signal">
+              <g class="hero-art__signal-arcs" fill="none" stroke="#6FB8E6" stroke-linecap="round" filter="url(#hero-brush-stroke)">
+                <path d="M 526.4 322.2 A 24 24 0 0 1 542.8 338.6" stroke-width="2.2" opacity=".82"/>
+                <path d="M 530.6 306.8 A 40 40 0 0 1 558.2 334.4" stroke-width="1.9" opacity=".56"/>
+                <path d="M 534.8 291.4 A 56 56 0 0 1 573.6 330.2" stroke-width="1.6" opacity=".34"/>
+              </g>
+              <g fill="#33336F">
+                <path d="M 508 546 L 513 546 L 519 362 L 516.4 362 Z"/>
+                <path d="M 527 546 L 532 546 L 523.6 362 L 521 362 Z"/>
+                <rect x="514.6" y="360" width="10.4" height="3.2" rx="1"/>
+                <rect x="505" y="542" width="30" height="5.5" rx="1.5"/>
+                <rect x="519.2" y="348" width="1.6" height="13"/>
+              </g>
+              <g fill="none" stroke="#33336F" stroke-width="1.5" stroke-linecap="round" opacity=".95">
+                <path d="M 512.6 488 L 527.4 488"/>
+                <path d="M 513.9 446 L 526.1 446"/>
+                <path d="M 515.2 404 L 524.8 404"/>
+                <path d="M 512.6 488 L 526.1 446 L 515.2 404 L 523.6 362"/>
+                <path d="M 527.4 488 L 513.9 446 L 524.8 404 L 516.4 362"/>
+              </g>
+              <circle cx="520" cy="345" r="17" fill="#F2E199" opacity=".16"/>
+              <circle cx="520" cy="345" r="8.5" fill="#ECB44D" opacity=".34"/>
+              <circle class="hero-art__beacon" cx="520" cy="345" r="4.2" fill="#F2E199"/>
+              <circle cx="518.9" cy="343.8" r="1.4" fill="#FFF8DD"/>
+            </g>
+
+            <!-- Subtle grain over the whole scene, faded to nothing at the edges -->
+            <rect class="hero-art__grain" width="600" height="560" filter="url(#hero-grain)" mask="url(#hero-grain-mask)" opacity=".45"/>
+          </svg>
+        </div>
       </div>
     </section>
 
@@ -90,7 +404,7 @@
         <h2 class="section__title" id="about-title">About</h2>
         <p class="about__text">Potential is all around us, waiting to inspire and to help people have meaningful experiences. I'm a computer science student putting that into practice through game design, development and writing.</p>
       </div>
-      <blockquote class="quote-band" data-glow>
+      <blockquote class="quote-band">
         <p class="quote-band__quote">"All great work is made by people, for people."</p>
       </blockquote>
     </section>
@@ -296,14 +610,16 @@
         </div>
       </div>
 
-      <!-- Decorative: the rising sun of dawn, full-bleed across the whole bottom of the page. Artwork only, no text. -->
+      <!-- Decorative: a rising sun at the bottom right of a full-bleed dawn horizon
+           that covers the whole bottom of the page. The sky is kept shallow so the
+           art sits just below the contact list. Artwork only, no text, no rays. -->
       <div class="contact__art" aria-hidden="true">
-        <svg viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" focusable="false">
+        <svg viewBox="0 0 1440 300" preserveAspectRatio="xMaxYMax slice" focusable="false">
           <defs>
-            <!-- Flattened glow: reaches zero before the top edge of the SVG, so no seam shows against the cream section -->
-            <radialGradient id="contact-sun-glow" cx="720" cy="372" r="560" gradientUnits="userSpaceOnUse" gradientTransform="translate(720 372) scale(1 0.62) translate(-720 -372)">
+            <!-- Flattened glow: reaches zero just inside the top edge of the SVG, so no seam shows against the cream section -->
+            <radialGradient id="contact-sun-glow" cx="1150" cy="97" r="230" gradientUnits="userSpaceOnUse" gradientTransform="translate(1150 97) scale(1 0.41) translate(-1150 -97)">
               <stop offset="0" stop-color="#F2E199" stop-opacity=".7"/>
-              <stop offset=".46" stop-color="#ECB44D" stop-opacity=".28"/>
+              <stop offset=".46" stop-color="#ECB44D" stop-opacity=".26"/>
               <stop offset="1" stop-color="#ECB44D" stop-opacity="0"/>
             </radialGradient>
             <linearGradient id="contact-sun-disc" x1="0" y1="0" x2="0" y2="1">
@@ -312,67 +628,40 @@
               <stop offset="1" stop-color="#D9624F"/>
             </linearGradient>
             <clipPath id="contact-sun-clip">
-              <rect x="0" y="0" width="1440" height="372"/>
+              <rect x="0" y="0" width="1440" height="144"/>
             </clipPath>
           </defs>
 
-          <circle cx="720" cy="372" r="560" fill="url(#contact-sun-glow)"/>
+          <circle cx="1150" cy="97" r="230" fill="url(#contact-sun-glow)"/>
 
-          <!-- Sun and rays, cut at the horizon -->
+          <!-- Rising sun at the bottom right: 1.5 times its previous size, resting on and clipped along the horizon -->
           <g clip-path="url(#contact-sun-clip)">
-            <g fill="none" stroke="#ECB44D" stroke-width="6" stroke-linecap="round" opacity=".92">
-              <line x1="720" y1="196" x2="720" y2="64"/>
-              <line x1="720" y1="196" x2="720" y2="80" transform="rotate(18 720 372)"/>
-              <line x1="720" y1="196" x2="720" y2="80" transform="rotate(-18 720 372)"/>
-              <line x1="720" y1="196" x2="720" y2="94" transform="rotate(36 720 372)"/>
-              <line x1="720" y1="196" x2="720" y2="94" transform="rotate(-36 720 372)"/>
-              <line x1="720" y1="196" x2="720" y2="110" transform="rotate(54 720 372)"/>
-              <line x1="720" y1="196" x2="720" y2="110" transform="rotate(-54 720 372)"/>
-              <line x1="720" y1="196" x2="720" y2="130" transform="rotate(72 720 372)"/>
-              <line x1="720" y1="196" x2="720" y2="130" transform="rotate(-72 720 372)"/>
-            </g>
-            <g fill="none" stroke="#D9624F" stroke-width="4" stroke-linecap="round" opacity=".68">
-              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(9 720 372)"/>
-              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(-9 720 372)"/>
-              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(27 720 372)"/>
-              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(-27 720 372)"/>
-              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(45 720 372)"/>
-              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(-45 720 372)"/>
-              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(63 720 372)"/>
-              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(-63 720 372)"/>
-              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(81 720 372)"/>
-              <line x1="720" y1="202" x2="720" y2="144" transform="rotate(-81 720 372)"/>
-            </g>
-
-            <!-- Sun disc -->
-            <circle cx="720" cy="372" r="150" fill="url(#contact-sun-disc)"/>
-            <circle cx="720" cy="372" r="118" fill="none" stroke="#F6F0DC" stroke-opacity=".34" stroke-width="2.5"/>
-            <circle cx="720" cy="372" r="86" fill="none" stroke="#F6F0DC" stroke-opacity=".26" stroke-width="2.5"/>
-            <circle cx="720" cy="372" r="52" fill="none" stroke="#F6F0DC" stroke-opacity=".2" stroke-width="2.5"/>
+            <circle cx="1150" cy="97" r="78" fill="url(#contact-sun-disc)"/>
           </g>
 
-          <!-- Quiet morning stars and a few early birds -->
+          <!-- Quiet morning stars: small round dots of varied size and opacity -->
           <g fill="#ECB44D">
-            <circle cx="116" cy="92" r="3.6" opacity=".85"/>
-            <circle cx="246" cy="154" r="2.2" opacity=".7"/>
-            <circle cx="396" cy="74" r="2.6" opacity=".75"/>
-            <circle cx="1324" cy="96" r="3.4" opacity=".85"/>
-            <circle cx="1196" cy="160" r="2.2" opacity=".7"/>
-            <circle cx="1064" cy="78" r="2.6" opacity=".7"/>
-          </g>
-          <path d="M176 186 L178.4 193.6 L186 196 L178.4 198.4 L176 206 L173.6 198.4 L166 196 L173.6 193.6 Z" fill="#F2E199" opacity=".9"/>
-          <path d="M1272 190 L1273.8 195.8 L1279.5 197.5 L1273.8 199.2 L1272 205 L1270.2 199.2 L1264.5 197.5 L1270.2 195.8 Z" fill="#F2E199" opacity=".9"/>
-          <g fill="none" stroke="#191939" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".36">
-            <path d="M308 214 Q 320 204 332 214 Q 344 204 356 214"/>
-            <path d="M1100 184 Q 1110 176 1120 184 Q 1130 176 1140 184"/>
-            <path d="M1044 222 Q 1052 215 1060 222 Q 1068 215 1076 222" stroke-width="2.4"/>
+            <circle cx="116" cy="42" r="3.2" opacity=".8"/>
+            <circle cx="246" cy="74" r="2" opacity=".6"/>
+            <circle cx="396" cy="30" r="2.4" opacity=".7"/>
+            <circle cx="92" cy="86" r="1.8" opacity=".45"/>
+            <circle cx="470" cy="62" r="1.4" opacity=".4"/>
+            <circle cx="560" cy="26" r="2.8" opacity=".65"/>
+            <circle cx="700" cy="52" r="1.6" opacity=".4"/>
+            <circle cx="820" cy="20" r="2.2" opacity=".5"/>
+            <circle cx="640" cy="80" r="1.2" opacity=".32"/>
+            <circle cx="1004" cy="44" r="1.5" opacity=".38"/>
+            <circle cx="1250" cy="24" r="1.6" opacity=".45"/>
+            <circle cx="1324" cy="50" r="3" opacity=".75"/>
+            <circle cx="1372" cy="78" r="1.8" opacity=".5"/>
+            <circle cx="1310" cy="86" r="1.3" opacity=".35"/>
           </g>
 
           <!-- Rolling horizon: orange, coral, pale-yellow fields, then cream flowing into the footer -->
-          <path d="M0 368 C 120 350 250 348 380 364 C 510 380 630 378 760 366 C 890 354 1000 360 1120 374 C 1240 388 1350 380 1440 364 L1440 520 L0 520 Z" fill="#F0A04B" opacity=".92"/>
-          <path d="M0 410 C 140 392 280 392 420 408 C 560 424 700 422 840 410 C 980 398 1120 400 1260 414 C 1340 422 1400 418 1440 410 L1440 520 L0 520 Z" fill="#D9624F" opacity=".9"/>
-          <path d="M0 450 C 160 434 330 438 500 452 C 670 466 830 452 1000 442 C 1160 432 1310 440 1440 450 L1440 520 L0 520 Z" fill="#F2E199" opacity=".92"/>
-          <path d="M0 480 C 170 464 350 468 520 480 C 690 492 850 480 1020 470 C 1180 461 1320 468 1440 478 L1440 520 L0 520 Z" fill="#F6F0DC"/>
+          <path d="M0 120 C 120 102 250 100 380 116 C 510 132 630 130 760 118 C 890 106 1000 112 1120 126 C 1240 140 1350 132 1440 116 L1440 300 L0 300 Z" fill="#F0A04B" opacity=".92"/>
+          <path d="M0 162 C 140 144 280 144 420 160 C 560 176 700 174 840 162 C 980 150 1120 152 1260 166 C 1340 174 1400 170 1440 162 L1440 300 L0 300 Z" fill="#D9624F" opacity=".9"/>
+          <path d="M0 202 C 160 186 330 190 500 204 C 670 218 830 204 1000 194 C 1160 184 1310 192 1440 202 L1440 300 L0 300 Z" fill="#F2E199" opacity=".92"/>
+          <path d="M0 232 C 170 216 350 220 520 232 C 690 244 850 232 1020 222 C 1180 213 1320 220 1440 230 L1440 300 L0 300 Z" fill="#F6F0DC"/>
         </svg>
       </div>
     </section>
@@ -385,5 +674,10 @@
       <a href="#top">Back to top</a>
     </div>
   </footer>
+
+  <!-- One page-wide cursor glow layer: fixed and pointer-events-none, blended with
+       soft-light so it has no section edges. script.js shows it only on fine hovering
+       pointers without reduced motion; hidden for touch, reduced motion and no-JS. -->
+  <div class="cursor-glow" aria-hidden="true"></div>
 </body>
 </html>

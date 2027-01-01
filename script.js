@@ -1,10 +1,11 @@
 /* ==========================================================================
    Mai Nadrine — portfolio
-   Stage 3: progressive enhancement. Nothing on the page depends on this file:
-   without it the CSS rest-position glow, the CSS --header-height fallback and
-   native scrolling all still work, and every link stays a plain anchor.
+   Progressive enhancement. Nothing on the page depends on this file:
+   without it the page is complete and static — no cursor glow, the CSS
+   --header-height fallback and native scrolling all still work, and every
+   link stays a plain anchor.
 
-   1. Cursor glow for [data-glow] surfaces (hero + highlighted quote band)
+   1. Page-wide cursor glow (one fixed, soft-light layer)
    2. Sticky header height sync (--header-height)
    3. Nav focus reveal in the horizontally scrolling phone nav strip
    ========================================================================== */
@@ -26,47 +27,38 @@
   }
 
   /* ------------------------------------------------------------------------
-     1. Cursor glow
+     1. Page-wide cursor glow
      ------------------------------------------------------------------------
-     Each [data-glow] surface declares its rest position in CSS (--glow-x and
-     --glow-y). While a mouse or hovering pen is over the surface, the glow
-     eases toward the pointer; when the pointer leaves it eases back, and the
-     inline properties are removed so the CSS rest position applies again.
-     Active only for a fine, hovering pointer when reduced motion is not
-     requested. Touch pointers are always ignored. CSS paints everything.
+     A single fixed layer (.cursor-glow) covers the whole viewport with
+     pointer-events: none and mix-blend-mode: soft-light, so the glow has no
+     section edges. While a fine, hovering pointer is over the page the glow
+     eases toward it; when the pointer leaves the window the layer fades out,
+     and the next entry starts fresh at the new pointer position.
+
+     Active only for a fine, hovering pointer, when reduced motion is not
+     requested, and when the browser supports soft-light blending. Touch
+     pointers are ignored, and the layer is hidden in CSS for touch-only
+     devices and reduced motion. Without JS it simply never appears.
      ------------------------------------------------------------------------ */
-  var GLOW_EASE = 0.2;         // share of the remaining distance per frame
-  var GLOW_SETTLE_PCT = 0.05;  // within this many percentage points = arrived
-  var glowControllers = [];
+  var GLOW_EASE = 0.16;        // share of the remaining distance per frame
+  var GLOW_SETTLE_PX = 0.25;   // within this many pixels = arrived
 
-  function clampPercent(value) {
-    return Math.min(100, Math.max(0, value));
-  }
-
-  function setupGlow(el) {
-    var rest = { x: 50, y: 50 };     // CSS rest position, in percent
-    var current = { x: 50, y: 50 };  // position painted right now
-    var target = { x: 50, y: 50 };   // where it is heading
-    var frame = 0;
-    var tracking = false;
+  var cursorGlow = (function () {
+    var layer = document.querySelector('.cursor-glow');
+    var supportsSoftLight = !!(
+      window.CSS &&
+      typeof window.CSS.supports === 'function' &&
+      window.CSS.supports('mix-blend-mode', 'soft-light')
+    );
     var attached = false;
-
-    function readRest() {
-      var styles = window.getComputedStyle(el);
-      var x = parseFloat(styles.getPropertyValue('--glow-x'));
-      var y = parseFloat(styles.getPropertyValue('--glow-y'));
-      rest.x = isFinite(x) ? x : 50;
-      rest.y = isFinite(y) ? y : 50;
-    }
+    var visible = false;       // layer is faded in and tracking the pointer
+    var frame = 0;
+    var current = { x: 0, y: 0 };
+    var target = { x: 0, y: 0 };
 
     function paint() {
-      el.style.setProperty('--glow-x', current.x.toFixed(2) + '%');
-      el.style.setProperty('--glow-y', current.y.toFixed(2) + '%');
-    }
-
-    function clearInline() {
-      el.style.removeProperty('--glow-x');
-      el.style.removeProperty('--glow-y');
+      layer.style.setProperty('--glow-x', current.x.toFixed(1) + 'px');
+      layer.style.setProperty('--glow-y', current.y.toFixed(1) + 'px');
     }
 
     function tick() {
@@ -74,14 +66,10 @@
       var dx = target.x - current.x;
       var dy = target.y - current.y;
 
-      if (Math.abs(dx) < GLOW_SETTLE_PCT && Math.abs(dy) < GLOW_SETTLE_PCT) {
+      if (Math.abs(dx) < GLOW_SETTLE_PX && Math.abs(dy) < GLOW_SETTLE_PX) {
         current.x = target.x;
         current.y = target.y;
-        if (tracking) {
-          paint();          // settled under the pointer
-        } else {
-          clearInline();    // back at the CSS rest position
-        }
+        paint();
         return;
       }
 
@@ -97,78 +85,83 @@
       }
     }
 
-    function onPointerMove(event) {
-      if (event.pointerType === 'touch') {
+    function hide() {
+      if (!visible) {
         return;
       }
-      var rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) {
-        return;
-      }
-      tracking = true;
-      target.x = clampPercent(((event.clientX - rect.left) / rect.width) * 100);
-      target.y = clampPercent(((event.clientY - rect.top) / rect.height) * 100);
-      schedule();
-    }
-
-    function onPointerLeave(event) {
-      if (event.pointerType === 'touch' || !tracking) {
-        return;
-      }
-      tracking = false;
-      target.x = rest.x;
-      target.y = rest.y;
-      schedule();
-    }
-
-    function enable() {
-      if (attached) {
-        return;
-      }
-      attached = true;
-      tracking = false;
-      readRest();
-      current.x = rest.x;
-      current.y = rest.y;
-      target.x = rest.x;
-      target.y = rest.y;
-      el.addEventListener('pointermove', onPointerMove, { passive: true });
-      el.addEventListener('pointerleave', onPointerLeave, { passive: true });
-      el.addEventListener('pointercancel', onPointerLeave, { passive: true });
-    }
-
-    function disable() {
-      if (!attached) {
-        return;
-      }
-      attached = false;
-      tracking = false;
-      el.removeEventListener('pointermove', onPointerMove);
-      el.removeEventListener('pointerleave', onPointerLeave);
-      el.removeEventListener('pointercancel', onPointerLeave);
+      visible = false;
+      layer.classList.remove('is-active');
       if (frame) {
         window.cancelAnimationFrame(frame);
         frame = 0;
       }
-      current.x = rest.x;
-      current.y = rest.y;
-      target.x = rest.x;
-      target.y = rest.y;
-      clearInline();
     }
 
-    glowControllers.push({ enable: enable, disable: disable });
-  }
+    function onPointerMove(event) {
+      if (event.pointerType === 'touch') {
+        return;
+      }
+      if (!visible) {
+        // Start exactly at the pointer instead of sliding in from an old spot.
+        visible = true;
+        current.x = target.x = event.clientX;
+        current.y = target.y = event.clientY;
+        paint();
+        layer.classList.add('is-active');
+        return;
+      }
+      target.x = event.clientX;
+      target.y = event.clientY;
+      schedule();
+    }
+
+    function onPointerOut(event) {
+      // relatedTarget is null only when the pointer leaves the window.
+      if (event.pointerType !== 'touch' && !event.relatedTarget) {
+        hide();
+      }
+    }
+
+    function onBlur() {
+      hide();
+    }
+
+    function enable() {
+      if (attached || !layer || !supportsSoftLight) {
+        return;
+      }
+      attached = true;
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointerdown', onPointerMove, { passive: true });
+      document.addEventListener('pointerout', onPointerOut, { passive: true });
+      window.addEventListener('blur', onBlur);
+    }
+
+    function disable() {
+      if (attached) {
+        attached = false;
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerdown', onPointerMove);
+        document.removeEventListener('pointerout', onPointerOut);
+        window.removeEventListener('blur', onBlur);
+      }
+      hide();
+      if (layer) {
+        layer.classList.remove('is-active');
+        layer.style.removeProperty('--glow-x');
+        layer.style.removeProperty('--glow-y');
+      }
+    }
+
+    return { enable: enable, disable: disable };
+  })();
 
   function syncGlow() {
-    var active = finePointer.matches && !reduceMotion.matches;
-    glowControllers.forEach(function (controller) {
-      if (active) {
-        controller.enable();
-      } else {
-        controller.disable();
-      }
-    });
+    if (finePointer.matches && !reduceMotion.matches) {
+      cursorGlow.enable();
+    } else {
+      cursorGlow.disable();
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -225,7 +218,6 @@
   /* ------------------------------------------------------------------------
      Wire everything up
      ------------------------------------------------------------------------ */
-  Array.prototype.forEach.call(document.querySelectorAll('[data-glow]'), setupGlow);
   onMediaChange(reduceMotion, syncGlow);
   onMediaChange(finePointer, syncGlow);
   syncGlow();

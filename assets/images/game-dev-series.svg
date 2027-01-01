@@ -17,8 +17,9 @@
     <rect x="-2" y="48" width="104" height="60" rx="12" fill="none" stroke="#ECB44D" stroke-width="4"/>
   </g>
 
-  <!-- Spark and quiet dots -->
-  <path d="M640 160 Q649 190 679 199 Q649 208 640 238 Q631 208 601 199 Q631 190 640 160 Z" fill="#ECB44D" fill-opacity=".9"/>
+  <!-- Round stars and quiet dots -->
+  <circle cx="640" cy="199" r="12" fill="#ECB44D" fill-opacity=".9"/>
+  <circle cx="664" cy="176" r="3.5" fill="#F2E199" fill-opacity=".75"/>
   <circle cx="1082" cy="146" r="4" fill="#6FB8E6" fill-opacity=".8"/>
   <circle cx="606" cy="350" r="3" fill="#6FB8E6" fill-opacity=".6"/>
   <circle cx="1092" cy="420" r="3" fill="#FAF9F6" fill-opacity=".35"/>

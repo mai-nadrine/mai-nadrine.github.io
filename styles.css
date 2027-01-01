@@ -9,7 +9,7 @@
    4. Layout helpers
    5. Transitions (brush swirls + rolling hills)
    6. Sticky header
-   7. Glow surfaces
+   7. Page-wide cursor glow
    8. Hero
    9. Shared section and title styles
    10. About and highlighted quote
@@ -73,9 +73,6 @@
   --radius-md: 1rem;
   --radius-lg: 1.35rem;
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
-
-  /* Decorative four-point star, used only for non-text shapes */
-  --spark-clip: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
 }
 
 /* --------------------------------------------------------------------------
@@ -318,13 +315,16 @@ main:focus {
   border-radius: 0.3rem;
 }
 
+/* Small round gold star beside the wordmark (no four-point sparkles) */
 .wordmark::before {
   content: "";
   flex: none;
-  width: 0.72em;
-  height: 0.72em;
+  width: 0.46em;
+  height: 0.46em;
+  margin-inline: 0.08em;
+  border-radius: 50%;
   background-color: var(--gold);
-  clip-path: var(--spark-clip);
+  box-shadow: 0 0 0.55em rgb(var(--gold-rgb) / 0.5);
 }
 
 .wordmark:hover,
@@ -390,53 +390,44 @@ main:focus {
 }
 
 /* --------------------------------------------------------------------------
-   7. Glow surfaces
-   Static gold glow by default (CSS variables); script.js moves it on
-   fine-pointer devices when reduced motion is not requested.
+   7. Page-wide cursor glow
+   One faint fixed layer over the whole page, blended with soft-light so it
+   has no section edges. Hidden by default; script.js fades it in only for
+   fine, hovering pointers without reduced motion. Never intercepts input.
    -------------------------------------------------------------------------- */
-.hero,
-.quote-band {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.hero {
-  --glow-x: 76%;
-  --glow-y: 28%;
-}
-
-.quote-band {
-  --glow-x: 50%;
-  --glow-y: 32%;
-}
-
-.hero::before,
-.quote-band::before {
-  content: "";
-  position: absolute;
+.cursor-glow {
+  position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 60;
   pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  /* Peak alpha 0.34 keeps every text pair at 4.5:1 or better even at the
+     glow's centre (lowest: sky links on dusk violet, 4.54:1). */
   background: radial-gradient(
-    circle 30rem at var(--glow-x) var(--glow-y),
-    rgb(var(--gold-rgb) / 0.26) 0%,
-    rgb(var(--gold-rgb) / 0.1) 36%,
-    rgb(var(--gold-rgb) / 0) 70%
-  );
-}
-
-.quote-band::before {
-  background: radial-gradient(
-    circle 22rem at var(--glow-x) var(--glow-y),
-    rgb(var(--gold-rgb) / 0.22) 0%,
-    rgb(var(--gold-rgb) / 0.08) 40%,
+    circle clamp(16rem, 32vw, 28rem) at var(--glow-x, 50%) var(--glow-y, 38%),
+    rgb(var(--gold-rgb) / 0.34) 0%,
+    rgb(var(--gold-rgb) / 0.14) 38%,
     rgb(var(--gold-rgb) / 0) 72%
   );
+  transition: opacity 0.45s ease;
+}
+
+.cursor-glow.is-active {
+  opacity: 1;
+}
+
+/* Touch-only devices never show it, even if script.js is not loaded */
+@media (hover: none), (pointer: coarse) {
+  .cursor-glow {
+    display: none;
+  }
 }
 
 /* --------------------------------------------------------------------------
-   8. Hero — night (old spark composition kept for Stage 1; art arrives in Stage 2)
+   8. Hero — night. Copy sits on the left and the original night-sky
+   illustration beside it on the right at ≥64em. Below 64em the copy comes
+   first and the art stacks underneath (DOM order is copy then art).
    -------------------------------------------------------------------------- */
 .hero {
   background-color: var(--night);
@@ -447,29 +438,25 @@ main:focus {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
-  grid-template-areas:
-    "spark spark"
-    "title title"
-    "subtitle quote";
-  column-gap: clamp(2rem, 6vw, 5rem);
-  row-gap: clamp(1.5rem, 3vw, 2.25rem);
-  align-content: center;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-areas: "copy art";
+  column-gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
   min-height: clamp(34rem, calc(100vh - var(--header-height)), 54rem);
   min-height: clamp(34rem, calc(100svh - var(--header-height)), 54rem);
-  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  padding-block: clamp(3rem, 6.5vw, 5.5rem);
 }
 
-.spark {
-  grid-area: spark;
-  width: clamp(2.2rem, 3.4vw, 3rem);
-  height: auto;
-  color: var(--gold);
+.hero__copy {
+  grid-area: copy;
+  display: grid;
+  min-width: 0;
+  row-gap: clamp(1.35rem, 2.4vw, 2rem);
 }
 
 .hero__title {
-  grid-area: title;
-  font-size: clamp(2.4rem, 9vw, 8rem);
+  /* Fluid size tuned to fit the narrower desktop copy column */
+  font-size: clamp(2.4rem, 4.9vw, 4.5rem);
   font-weight: 600;
   line-height: 0.98;
   letter-spacing: -0.03em;
@@ -487,8 +474,7 @@ main:focus {
 }
 
 .hero__subtitle {
-  grid-area: subtitle;
-  align-self: end;
+  max-width: 34ch;
   padding-top: 1.1rem;
   border-top: 1px solid rgb(var(--offwhite-rgb) / 0.18);
   color: var(--soft-dark);
@@ -499,8 +485,6 @@ main:focus {
 }
 
 .hero__quote {
-  grid-area: quote;
-  align-self: end;
   max-width: 32ch;
   padding-top: 1.1rem;
   border-top: 1px solid rgb(var(--gold-rgb) / 0.55);
@@ -511,6 +495,21 @@ main:focus {
   font-weight: 400;
   line-height: 1.4;
   text-wrap: pretty;
+}
+
+/* Illustration wrapper and inline SVG (static in Stage 2; motion arrives in Stage 4) */
+.hero__art {
+  grid-area: art;
+  justify-self: end;
+  align-self: center;
+  width: min(100%, 35rem);
+  min-width: 0;
+}
+
+.hero-art {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* --------------------------------------------------------------------------
@@ -561,19 +560,22 @@ main:focus {
   letter-spacing: -0.02em;
 }
 
+/* Small round star mark before each section title */
 .section__title::before {
   content: "";
   flex: none;
-  width: 0.42em;
-  height: 0.42em;
+  width: 0.3em;
+  height: 0.3em;
+  border-radius: 50%;
   background-color: var(--gold);
-  clip-path: var(--spark-clip);
+  box-shadow: 0 0 0 0.14em rgb(var(--gold-rgb) / 0.16);
 }
 
 /* The mark switches to night wherever light accents cannot be text */
 .section--experience .section__title::before,
 .section--contact .section__title::before {
   background-color: var(--night);
+  box-shadow: 0 0 0 0.14em rgb(var(--night-rgb) / 0.12);
 }
 
 /* Editorial split layout: title sits in a narrow left column, content on the right */
@@ -628,14 +630,16 @@ main:focus {
   text-wrap: balance;
 }
 
+/* Small glowing round star above the quote */
 .quote-band__quote::before {
   content: "";
   display: block;
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 0.5rem;
+  height: 0.5rem;
   margin: 0 auto clamp(1.25rem, 2.5vw, 1.75rem);
+  border-radius: 50%;
   background-color: var(--gold);
-  clip-path: var(--spark-clip);
+  box-shadow: 0 0 0.9rem rgb(var(--gold-rgb) / 0.55);
 }
 
 /* --------------------------------------------------------------------------
@@ -863,11 +867,13 @@ ol.timeline {
 }
 
 /* --------------------------------------------------------------------------
-   14. Contact — dawn cream, night text, and a full-bleed rising sun
-   The copy sits in the cream sky above the wide sunrise panorama, so night
-   text never overlaps the artwork (contrast stays 14.9:1). The sun spans the
-   whole width of the section's bottom edge and its cream foreground flows
-   straight into the footer, covering the bottom of the page.
+   14. Contact — dawn cream, night text, and a full-bleed sunrise horizon
+   The copy sits in the cream sky above the artwork, so night text never
+   overlaps it (contrast stays 14.9:1). A rising sun sits at the bottom right,
+   clear of the text, above rolling fields that span the whole bottom edge
+   and flow straight into the cream footer. The artwork's sky is shallow, so
+   only the copy's bottom padding separates the contact list from the sun
+   (about 41–59px between 320px and 1920px wide).
    -------------------------------------------------------------------------- */
 .contact__inner {
   display: block;
@@ -877,7 +883,9 @@ ol.timeline {
   display: grid;
   min-width: 0;
   row-gap: clamp(1.25rem, 2.5vw, 1.75rem);
-  padding-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  /* The art starts just below the top of its SVG, so this is nearly the whole
+     gap between the last contact row and the top of the sun disc. */
+  padding-bottom: 2.125rem;
 }
 
 .contact__copy .section__title {
@@ -920,9 +928,11 @@ ol.timeline {
   font-weight: 600;
 }
 
-/* Full-bleed panorama: fills the viewport width edge to edge. Its natural
-   ratio keeps the whole sky scene on wide screens; on phones a min-height
-   lets the SVG crop the quiet side sky and keep the sun large and centred. */
+/* Full-bleed panorama: fills the viewport width edge to edge. Its shallow
+   1440 × 300 ratio keeps the whole horizon on wide screens. On phones the
+   min-height (0.368 × 300) holds the same scale as before, so the SVG crops
+   the quiet left sky, anchors right and keeps the sun's position at the
+   bottom right. */
 .contact__art {
   width: 100%;
   line-height: 0;
@@ -932,8 +942,8 @@ ol.timeline {
 .contact__art svg {
   display: block;
   width: 100%;
-  aspect-ratio: 1440 / 520;
-  min-height: 12rem;
+  aspect-ratio: 1440 / 300;
+  min-height: 6.9rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -1091,44 +1101,35 @@ a.project-card__link:hover {
    17. Responsive adjustments
    -------------------------------------------------------------------------- */
 
-/* Tablets and below: stack the hero, the editorial sections and Contact */
-@media (max-width: 56em) {
+/* Below 64em: hero stacks — copy first, illustration underneath */
+@media (max-width: 63.99em) {
   .hero__inner {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "spark"
-      "title"
-      "subtitle"
-      "quote";
-    row-gap: clamp(1.25rem, 4vw, 2rem);
+      "copy"
+      "art";
+    row-gap: clamp(2rem, 5vw, 3rem);
     min-height: 0;
-    padding-block: clamp(2.75rem, 9vw, 4.5rem) clamp(3rem, 10vw, 5rem);
+    padding-block: clamp(2.75rem, 8vw, 4.5rem) clamp(3rem, 8vw, 5rem);
+  }
+
+  .hero__title {
+    /* 2.12rem keeps "Game Developer" on one line down to 320px */
+    font-size: clamp(2.12rem, 9vw, 5.25rem);
   }
 
   .hero__quote {
     max-width: 36ch;
-    margin-top: 0.15rem;
   }
 
-  /* Smaller, quieter static glow on phones so it stays a highlight, not a wash */
-  .hero::before {
-    background: radial-gradient(
-      circle 16rem at var(--glow-x) var(--glow-y),
-      rgb(var(--gold-rgb) / 0.22) 0%,
-      rgb(var(--gold-rgb) / 0.08) 38%,
-      rgb(var(--gold-rgb) / 0) 72%
-    );
+  .hero__art {
+    justify-self: center;
+    width: min(100%, 30rem);
   }
+}
 
-  .quote-band::before {
-    background: radial-gradient(
-      circle 14rem at var(--glow-x) var(--glow-y),
-      rgb(var(--gold-rgb) / 0.2) 0%,
-      rgb(var(--gold-rgb) / 0.075) 40%,
-      rgb(var(--gold-rgb) / 0) 72%
-    );
-  }
-
+/* Tablets and below: editorial sections stack */
+@media (max-width: 56em) {
   .section--about > .container,
   .section--experience > .container,
   .section--skills > .container {
@@ -1191,5 +1192,10 @@ a.project-card__link:hover {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* No cursor glow under reduced motion, even before script.js reacts */
+  .cursor-glow {
+    display: none;
   }
 }
